@@ -328,4 +328,5 @@ python backend/app/cvlib/imgtool.py coins.jpg count --out counted.png
 
 ## Tiếp theo
 
+- [Ôn tập và tự kiểm tra](./03-on-tap)
 - [Project 2: Nhận diện chữ số viết tay](../02-mnist-chu-so-viet-tay/01-ly-thuyet)

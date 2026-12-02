@@ -301,6 +301,8 @@ Một CNN chia làm hai phần:
 - **Bộ trích đặc trưng (Conv + Pool):** đọc ảnh, rút ra cạnh, góc, vòng cung.
 - **Bộ phân loại (Linear):** nhìn bộ đặc trưng đó và quyết định đây là chữ số nào.
 
+Nhìn dưới dạng hàm, model là $z = f(x;\, \theta)$: nhận ảnh $x$, trả về 10 logit $z$. "Học" nghĩa là tìm bộ tham số $\theta$ (toàn bộ trọng số và bias của 2 tầng Conv và 2 tầng Linear) sao cho $f(x;\theta)$ đoán đúng nhãn trên càng nhiều ảnh càng tốt.
+
 #### Chức năng từng block trong sơ đồ
 
 Cách đọc shape: `32x26x26` nghĩa là 32 kênh (feature map), mỗi kênh cao 26 và rộng 26.
@@ -357,6 +359,19 @@ flowchart LR
 >
 > Kernel trên dò cạnh dọc có nét sáng bên phải: vùng chứa cạnh cho số lớn (36), vùng đều màu cho số gần 0. Muốn có feature map 26x26 thì phải trượt kernel qua 26x26 = 676 vị trí, mỗi vị trí sinh đúng một số.
 
+Dưới dạng công thức, ô $(i, j)$ của feature map là tổng có trọng số của vùng ảnh $k \times k$ tương ứng:
+
+$$y_{i,j} = \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} x_{i+u,\,j+v} \cdot k_{u,v} + b$$
+
+$x_{i+u,\,j+v}$ là pixel trong vùng đang nhìn, $k_{u,v}$ là trọng số kernel, $b$ là bias. Khi input có $C$ kênh (tầng conv thứ hai nhìn 32 kênh), mỗi kernel là một khối $C \times k \times k$ và tổng chạy trên cả chiều kênh:
+
+$$y_{i,j} = \sum_{c=0}^{C-1} \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} x_{c,\,i+u,\,j+v} \cdot k_{c,u,v} + b$$
+
+Mỗi kênh ra dùng một kernel riêng: `Conv2d(1, 32, 3)` có 32 kernel $1 \times 3 \times 3$, `Conv2d(32, 64, 3)` có 64 kernel $32 \times 3 \times 3$.
+
+> [!NOTE]
+> Phép trên thực ra là **cross-correlation** (tương quan chéo). "Convolution" đúng nghĩa trong toán còn lật kernel 180° trước khi trượt, nhưng deep learning bỏ bước lật vì kernel tự học nên lật hay không không đổi bản chất. Tên "CNN" là quy ước lịch sử.
+
 `nn.Conv2d(1, 32, kernel_size=3)` nghĩa là:
 
 | Tham số | Giá trị | Ý nghĩa |
@@ -400,6 +415,10 @@ Khối 2x2        Kết quả
 [0  2]   --->   3      (giữ max)
 ```
 
+Viết thành công thức, ô $(i, j)$ của output là max của khối $2 \times 2$ tương ứng:
+
+$$y_{i,j} = \max_{0 \le u < 2,\; 0 \le v < 2} x_{2i+u,\;2j+v}$$
+
 Feature map 32x26x26 thành 32x13x13: mỗi chiều giảm một nửa, số kênh giữ nguyên, và **không có tham số nào để học**.
 
 Ba tác dụng:
@@ -419,6 +438,12 @@ Sau hai vòng conv + pool, ảnh đã thành 64 feature map kích thước 5x5. 
 
 - `nn.Linear(1600, 128)`: học tổ hợp các đặc trưng (kiểu "có vòng trên và nét dọc dưới" gợi ý số 9), nén 1600 số còn 128 đặc trưng cô đọng.
 - `nn.Linear(128, 10)`: tầng cuối có đúng 10 neuron, mỗi neuron chấm điểm cho một chữ số. Neuron nào cao nhất thì đó là dự đoán.
+
+Mỗi tầng Linear là một phép nhân ma trận:
+
+$$\mathbf{y} = W\mathbf{x} + \mathbf{b}, \qquad y_i = \sum_{j} w_{ij}\,x_j + b_i$$
+
+Với `Linear(1600, 128)`: $\mathbf{x}$ là vector 1600 số, $W$ là ma trận $128 \times 1600$, $\mathbf{b}$ gồm 128 bias. Mỗi neuron $i$ tính tổng có trọng số của toàn bộ input, giống hệt phép tính của conv nhưng "kernel" nhìn hết 1600 số thay vì chỉ một vùng $3 \times 3$.
 
 Đây là chỗ duỗi phẳng hợp lý: đến đây thông tin không gian đã được tóm vào đặc trưng, việc phân loại không cần biết mẫu nằm ở đâu nữa.
 
@@ -468,6 +493,16 @@ flowchart LR
 2. **Loss:** `CrossEntropyLoss` so 10 điểm số với nhãn đúng, trả về một số đo mức sai. Càng nhỏ càng tốt.
 3. **Backward:** PyTorch tự tính **gradient** của loss theo từng tham số, cho biết chỉnh tham số nào theo hướng nào thì loss giảm.
 4. **Step:** `Adam` cập nhật tham số theo hướng giảm loss.
+
+Bước 2 và 4 viết dưới dạng công thức như sau. Gọi 10 điểm số thô của model là $z_0, z_1, \dots, z_9$ (logit) và nhãn đúng là $y$:
+
+$$\mathcal{L} = -z_y + \log \sum_{j=0}^{9} e^{z_j}$$
+
+Đây chính là $-\log$ của xác suất softmax tại nhãn đúng: model bị phạt càng nặng khi nó gán xác suất càng thấp cho đáp án đúng. Loss của một batch là trung bình trên các ảnh trong batch. Optimizer rồi cập nhật từng tham số $\theta$ theo:
+
+$$\theta \leftarrow \theta - \eta \, \nabla_\theta \mathcal{L}$$
+
+$\eta$ là learning rate; $\nabla_\theta \mathcal{L}$ là gradient, do `loss.backward()` tính bằng **quy tắc chuỗi (chain rule)** lan truyền ngược từ loss về từng tầng. `SGD` áp dụng đúng công thức này; `Adam` là biến thể tự điều chỉnh độ lớn bước riêng cho từng tham số nên thường hội tụ nhanh và ít nhạy với `lr` hơn.
 
 Các thuật ngữ cần nhớ:
 
@@ -681,7 +716,10 @@ MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, 
 | Kích thước sau conv | $n - k + 1$ (không padding, stride 1) |
 | Kích thước sau pool 2x2 | chia đôi, làm tròn xuống |
 | Tầng cuối bài toán N lớp | `Linear(..., N)`, không ReLU |
-| Loss phân loại | `CrossEntropyLoss` (đã gồm softmax, đừng thêm lần nữa) |
+| Một ô feature map | $y_{i,j} = \sum_{u,v} x_{i+u,j+v}\, k_{u,v} + b$ |
+| Tầng Linear | $\mathbf{y} = W\mathbf{x} + \mathbf{b}$ |
+| Loss phân loại | $\mathcal{L} = -z_y + \log \sum_j e^{z_j}$ (`CrossEntropyLoss` đã gồm softmax, đừng thêm lần nữa) |
+| Cập nhật tham số | $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$ |
 | Mỗi batch | `zero_grad` → forward → loss → `backward` → `step` |
 | Lúc đánh giá | `model.eval()` và `torch.no_grad()` |
 | Transform lúc suy luận | Giống hệt lúc train |
@@ -693,3 +731,4 @@ MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, 
 
 - [Thực hành](./02-thuc-hanh)
 - [Training model: hiểu trọn quá trình huấn luyện](./03-training-model)
+- [Ôn tập và tự kiểm tra](./04-on-tap)

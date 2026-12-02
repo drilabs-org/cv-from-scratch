@@ -289,4 +289,5 @@ Gợi ý thí nghiệm theo thứ tự:
 
 ## Tiếp theo
 
+- [Ôn tập và tự kiểm tra](./04-on-tap)
 - [Project 3: Nhận diện biển báo giao thông](../03-bien-bao-giao-thong/01-ly-thuyet)

@@ -66,8 +66,8 @@ def main():
                               shuffle=True)
     test_loader = DataLoader(test_set, batch_size=1000, shuffle=False)
     print(f"train: {len(train_set)} imgs | test: {len(test_set)} imgs")
-
-    model = DigitCNN().to(device)
+# Pick device -> device
+    model = DigitCNN().to(device) 
     print(f"DigitCNN params: {sum(p.numel() for p in model.parameters()):,}")
 
     criterion = nn.CrossEntropyLoss()

@@ -10,7 +10,7 @@ Full spec: `contexts/01-project-summary.md`.
   so the frontend can generate its own UI.
 - `frontend/` - React + Vite + shadcn/ui + Tailwind. The UI is generated from
   `GET /api/tasks` and calls `POST /api/tasks/{id}` with `multipart/form-data`
-  (image file + `params` JSON).
+  (image file + `params` JSON). Each task has a direct route at `/{task-id}`.
 - CV logic lives in `backend/app/cvlib/` (`imgtool.py`, `mnist.py`,
   `train.py`, `models/`); tasks are only thin wrappers importing it.
 

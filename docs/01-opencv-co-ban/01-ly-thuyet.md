@@ -304,3 +304,4 @@ Làm hết 6 câu trước khi mở [thực hành](./02-thuc-hanh). Câu nào sa
 ## Tiếp theo
 
 - [Thực hành](./02-thuc-hanh)
+- [Ôn tập và tự kiểm tra](./03-on-tap)

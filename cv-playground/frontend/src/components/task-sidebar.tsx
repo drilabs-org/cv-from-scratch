@@ -52,11 +52,24 @@ export function TaskSidebar({ tasks, selectedId, onSelect }: Props) {
               const active = t.id === selectedId
               const Icon = iconFor(t)
               return (
-                <button
+                <a
                   key={t.id}
-                  type="button"
+                  href={`/${t.id}`}
                   title={t.description}
-                  onClick={() => onSelect(t.id)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(event) => {
+                    if (
+                      event.button !== 0 ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    ) {
+                      return
+                    }
+                    event.preventDefault()
+                    onSelect(t.id)
+                  }}
                   className={cn(
                     'group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors',
                     active
@@ -73,7 +86,7 @@ export function TaskSidebar({ tasks, selectedId, onSelect }: Props) {
                     )}
                   />
                   <span className="truncate">{t.name}</span>
-                </button>
+                </a>
               )
             })}
           </div>

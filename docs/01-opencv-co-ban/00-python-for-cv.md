@@ -461,3 +461,4 @@ Metadata `params` tự sinh form: `type` là `int`/`float`/`select`, `min`/`max`
 
 - [Lý thuyết: ảnh là ma trận, màu, lọc, contour](./01-ly-thuyet)
 - [Thực hành: pipeline và các task `p1-*` trong CV Playground](./02-thuc-hanh)
+- [Ôn tập và tự kiểm tra](./03-on-tap)

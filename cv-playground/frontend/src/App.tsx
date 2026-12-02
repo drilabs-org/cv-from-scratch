@@ -62,10 +62,31 @@ export default function App() {
       })
       .then((list: TaskMeta[]) => {
         setTasks(list)
-        setSelectedId(list[0]?.id ?? null)
+        const pathId = window.location.pathname.split('/').filter(Boolean)[0]
+        const initialTask = list.find((item) => item.id === pathId) ?? list[0]
+        setSelectedId(initialTask?.id ?? null)
+        if (initialTask && window.location.pathname !== `/${initialTask.id}`) {
+          window.history.replaceState(null, '', `/${initialTask.id}`)
+        }
       })
       .catch((e) => setTasksError(e instanceof Error ? e.message : String(e)))
   }, [])
+
+  useEffect(() => {
+    if (!tasks) return
+
+    const syncTaskFromLocation = () => {
+      const pathId = window.location.pathname.split('/').filter(Boolean)[0]
+      const nextTask = tasks.find((item) => item.id === pathId) ?? tasks[0]
+      setSelectedId(nextTask?.id ?? null)
+      if (nextTask && window.location.pathname !== `/${nextTask.id}`) {
+        window.history.replaceState(null, '', `/${nextTask.id}`)
+      }
+    }
+
+    window.addEventListener('popstate', syncTaskFromLocation)
+    return () => window.removeEventListener('popstate', syncTaskFromLocation)
+  }, [tasks])
 
   const task = useMemo(
     () => tasks?.find((t) => t.id === selectedId) ?? null,
@@ -95,6 +116,9 @@ export default function App() {
 
   const selectTask = (id: string) => {
     setSelectedId(id)
+    if (window.location.pathname !== `/${id}`) {
+      window.history.pushState(null, '', `/${id}`)
+    }
   }
 
   const handleFile = (f: File) => {
