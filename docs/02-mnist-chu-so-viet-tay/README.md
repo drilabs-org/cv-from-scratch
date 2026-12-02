@@ -1,0 +1,22 @@
+---
+title: "Project 2: Nhận diện chữ số viết tay"
+description: "Mục lục Project 2: lý thuyết CNN trên MNIST, thực hành, training model và trang ôn tập."
+---
+
+# Project 2: Nhận diện chữ số viết tay
+
+Lần đầu bạn để máy tự học quy tắc từ dữ liệu thay vì viết tay như ở Project 1. MNIST nhỏ, sạch và train được trên CPU nên rất hợp để nắm trọn pipeline deep learning.
+
+## Nên đọc theo thứ tự
+
+1. [Lý thuyết](./01-ly-thuyet): machine learning, CNN và các khái niệm nền.
+2. [Thực hành](./02-thuc-hanh): dựng model và nhận diện chữ số bạn tự vẽ trong CV Playground.
+3. [Training model](./03-training-model): hiểu từng bước của quá trình huấn luyện.
+4. [Ôn tập](./04-on-tap): flashcard, điền chỗ trống, quiz và FAQ để tự kiểm tra.
+
+> [!TIP]
+> Nếu chỉ muốn thấy kết quả trước, chạy thử task `p2-digit` rồi quay lại đọc lý thuyết cho dễ hình dung.
+
+## Tiếp theo
+
+- [Project 3: Nhận diện biển báo giao thông](../03-bien-bao-giao-thong)
