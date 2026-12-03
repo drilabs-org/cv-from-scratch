@@ -51,6 +51,7 @@ cv-playground/
     main.py            # endpoints + static mount of frontend/dist
     registry.py        # Task dataclass, TASKS, register_task, coerce_params
     cvlib/
+      pipeline.py      # Pipeline recorder: named steps + params per stage
       imgtool.py       # OpenCV ops behind the p1-* tasks
       mnist.py         # DigitCNN + preprocess/predict behind p2-digit
       train.py         # standalone MNIST trainer -> ./models + ./data
@@ -66,7 +67,7 @@ cv-playground/
     src/types.ts       # TaskMeta, ParamSpec, TaskResult (mirror of metadata)
     src/components/    # result-view, compare-view, image-viewer, drop-zone,
                        # params-form, elastic-slider, task-sidebar, docs-panel,
-                       # mermaid-block, theme-toggle + ui/ (shadcn)
+                       # pipeline-card, mermaid-block, theme-toggle + ui/ (shadcn)
   dev.sh               # one command: venv + npm install + both servers
   requirements.txt     # pinned; opencv-python-headless (no GUI deps)
   .venv/               # backend venv
@@ -76,10 +77,12 @@ cv-playground/
 
 - `GET /health` -> `{"status": "ok"}`
 - `GET /api/tasks` -> list of task metadata dicts (see schema below).
-- `POST /api/tasks/{task_id}`: `multipart/form-data` with `file` (image) + `params` (JSON string). Returns `{"image": base64 PNG | null, "data": {...}}`, with optional `runtime` metadata for tasks that report runtime choices such as model source.
+- `POST /api/tasks/{task_id}`: `multipart/form-data` with `file` (image) + `params` (JSON string). Returns `{"image": base64 PNG | null, "data": {...}}`, with optional `runtime` metadata for tasks that report runtime choices such as model source, and optional `steps` (see pipeline steps below).
+- `POST /api/analyze`: `multipart/form-data` with `file` only -> `{info, stats, histograms, channels}` for the special `/analytics` page. `channels` is a dict of base64 PNGs (`gray`, tinted `b`/`g`/`r`, hue-colorized `h`, `s`, `v`, downscaled to max 1024 px); `stats` carries per-channel mean/std/min/max for BGR + HSV plus gray mean/std and Laplacian-variance sharpness. This is a page endpoint, not a task.
 - Errors: unknown `task_id` -> 404; file not decodable as image -> 400; params failing validation -> 422 with the reason.
 - The backend mounts `frontend/dist` at `/` when the directory exists (production/demo mode); in dev, Vite on :5173 proxies `/api` -> :8000.
-- `TaskHandler` signature: `(img_bgr: np.ndarray, params: dict) -> (np.ndarray | None, dict)`. A task may also register a `runtime_info` provider; its result is returned separately from user-facing task data. Images are BGR ndarrays; `params` arrives already coerced (defaults applied, int/float cast, min/max/select options enforced by `coerce_params`).
+- `TaskHandler` signature: `(img_bgr: np.ndarray, params: dict) -> (np.ndarray | None, dict)` or `(np.ndarray | None, dict, steps)`. A task may also register a `runtime_info` provider; its result is returned separately from user-facing task data. Images are BGR ndarrays; `params` arrives already coerced (defaults applied, int/float cast, min/max/select options enforced by `coerce_params`).
+- **Pipeline steps**: when the handler returns a third item, it must be a list of `{"title": str, "image": np.ndarray, "params": dict}` dicts, encoded into `result["steps"]` as base64 PNGs. Handlers build it with `cvlib/pipeline.py`'s `Pipeline(img)` recorder passed to cvlib functions via `pipe=` (`pipe.add(title, image, **params)` records a step and returns the image). The frontend renders `steps` in the `PipelineCard` below the task card: a grid of step images with per-step config, plus an Export PNG button that composes the same grid on a canvas for download.
 
 ## Task metadata schema (implemented)
 
@@ -110,6 +113,7 @@ cv-playground/
 7. **Main vs Advanced params**: keep the 1-3 controls a user touches most ungrouped (always visible); push stage-level knobs into `group`s named after the pipeline stage (`Pre-blur`, `Threshold`, `Adaptive`, `Morphology`, `Canny`, `Gaussian`). Groups render inside the shared "Advanced" disclosure in declaration order.
 8. **No GPU**; all inference on CPU/MPS. Backend uses `opencv-python-headless`.
 9. Frontend lint is **oxlint** (`npm run lint`), build is `tsc -b && vite build`, styling is Tailwind 4 + shadcn (`base-nova` style, `@base-ui/react`), `cn` comes from the `cn` package.
+10. **Special pages** are not tasks: their ids live in `SPECIAL_PAGES` in `App.tsx`, which renders a dedicated panel instead of the metadata-driven card, and they get their own `/api/*` endpoints plus `cvlib/` modules. They appear in the sidebar through `TaskSidebar`'s `specials` prop under a "tools" group. First instance: `analytics` -> `AnalyticsPanel` + `POST /api/analyze` + `cvlib/analytics.py`.
 
 ## Phase 0: Scaffold - DONE
 

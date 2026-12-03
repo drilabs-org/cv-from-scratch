@@ -18,7 +18,7 @@ Cách dùng theo thứ tự:
 
 ## Kiến thức bắt buộc phải nắm
 
-Ba nhóm dưới đây là điều kiện tối thiểu trước khi sang chương tiếp theo. Tự kiểm tra bằng cách trả lời không nhìn tài liệu; mục nào tắc thì quay lại đúng trang tương ứng.
+Ba nhóm dưới đây là điều kiện tối thiểu trước khi sang chương tiếp theo. Tự kiểm tra bằng cách ==trả lời không nhìn tài liệu==; mục nào tắc thì quay lại đúng trang tương ứng.
 
 ### Phải giải thích được
 
@@ -86,7 +86,7 @@ mindmap
       Task p2-digit
 ```
 
-Mẹo dùng mindmap: che tài liệu, nhìn từng nhánh lá và tự hỏi "nhánh này nói về cái gì, vì sao nó tồn tại". Nhánh nào chỉ nhớ tên mà không kể được nội dung thì đó là lỗ hổng cần đọc lại.
+Mẹo dùng mindmap: che tài liệu, nhìn từng nhánh lá và tự hỏi "nhánh này nói về cái gì, vì sao nó tồn tại". Nhánh nào chỉ nhớ tên mà không kể được nội dung thì đó là ==lỗ hổng cần đọc lại==.
 
 ## Flashcard ghi nhớ nhanh
 
@@ -163,7 +163,7 @@ Chuyển tab để xem từng nhóm tình huống hay gặp.
 
 ## Quiz tự kiểm tra
 
-10 câu tổng hợp cả ba phần của chương. Đạt từ 8/10 trở lên là đủ điều kiện đi tiếp.
+10 câu tổng hợp cả ba phần của chương. Đạt từ ==8/10 trở lên== là đủ điều kiện đi tiếp.
 
 ```quiz
 {
@@ -249,7 +249,7 @@ Chuyển tab để xem từng nhóm tình huống hay gặp.
 <details>
 <summary>Vì sao normalize bắt buộc dùng đúng 0.1307 và 0.3081?</summary>
 
-Đó là mean và std thống kê sẵn trên 60.000 ảnh train của MNIST, không phải con số tự chọn. Hai tác dụng: đưa input về trung bình 0, độ lệch chuẩn 1 để optimizer hội tụ nhanh và ổn định; và giữ nhất quán giữa train lẫn suy luận. Lệch một con số thì model đoán sai mà không báo lỗi gì.
+Đó là mean và std thống kê sẵn trên 60.000 ảnh train của MNIST, không phải con số tự chọn. Hai tác dụng: đưa input về trung bình 0, độ lệch chuẩn 1 để optimizer hội tụ nhanh và ổn định; và giữ nhất quán giữa train lẫn suy luận. ==Lệch một con số thì model đoán sai mà không báo lỗi gì==.
 </details>
 
 <details>
@@ -285,25 +285,25 @@ Quá lớn (ví dụ `--lr 0.1`): bước nhảy vượt qua đáp án, loss kh�
 <details>
 <summary>Vì sao đánh giá phải gọi cả `model.eval()` lẫn `torch.no_grad()`?</summary>
 
-Hai việc khác nhau: `model.eval()` chuyển model sang chế độ suy luận (quan trọng khi có Dropout, BatchNorm vì chúng hành xử khác lúc train). `torch.no_grad()` tắt tính gradient để nhanh hơn và tiết kiệm bộ nhớ. Quên cả hai thì model vẫn chạy đúng cho MNIST nhưng tốn tài nguyên và tạo thói quen xấu.
+Hai việc khác nhau: `model.eval()` chuyển model sang chế độ suy luận (quan trọng khi có Dropout, BatchNorm vì chúng hành xử khác lúc train). `torch.no_grad()` tắt tính gradient để nhanh hơn và tiết kiệm bộ nhớ. Quên cả hai thì model vẫn chạy đúng cho MNIST nhưng ==tốn tài nguyên và tạo thói quen xấu==.
 </details>
 
 <details>
 <summary>Softmax ra 99% có nghĩa model chắc chắn đúng không?</summary>
 
-Không. Model có thể tự tin sai, nhất là với ảnh khác hẳn dữ liệu train (domain shift). Softmax chỉ nói điểm số phân bổ thế nào giữa 10 lớp, không nói model hiểu đúng. Dù vậy độ tin cậy thấp vẫn là tín hiệu hữu ích: dưới ngưỡng (ví dụ 70%) thì trả lời "không chắc" thay vì đoán bừa.
+Không. Model có thể ==tự tin sai==, nhất là với ảnh khác hẳn dữ liệu train (domain shift). Softmax chỉ nói điểm số phân bổ thế nào giữa 10 lớp, không nói model hiểu đúng. Dù vậy độ tin cậy thấp vẫn là tín hiệu hữu ích: dưới ngưỡng (ví dụ 70%) thì trả lời "không chắc" thay vì đoán bừa.
 </details>
 
 <details>
 <summary>Ảnh tự vẽ bị đoán sai, nghi ngờ đầu tiên nên đặt vào đâu?</summary>
 
-Vào tiền xử lý, không phải model. 90% lỗi suy luận nằm ở đây: quên đảo màu (MNIST là nét trắng nền đen), chữ không canh giữa, không pad thành ô vuông nên bị méo, hoặc normalize sai hằng số. Task `p2-digit` trả về đúng ảnh 28x28 model nhìn thấy, hãy nhìn nó trước khi đổ lỗi model.
+Vào tiền xử lý, không phải model. 90% lỗi suy luận nằm ở đây: quên đảo màu (MNIST là nét trắng nền đen), chữ không canh giữa, không pad thành ô vuông nên bị méo, hoặc normalize sai hằng số. Task `p2-digit` trả về đúng ảnh 28x28 model nhìn thấy, ==hãy nhìn nó trước khi đổ lỗi model==.
 </details>
 
 <details>
 <summary>Tại sao đổi kiến trúc model là phải train lại từ đầu?</summary>
 
-Vì file `.pt` chỉ lưu `state_dict`: dictionary tên tầng → tensor weights, không chứa code kiến trúc. `load_state_dict` khớp từng key và shape, đổi `nn.Linear(128, 10)` thành con số khác là key mismatch hoặc shape sai ngay. Weights và kiến trúc là cặp không tách rời được.
+Vì file `.pt` chỉ lưu `state_dict`: dictionary tên tầng → tensor weights, không chứa code kiến trúc. `load_state_dict` khớp từng key và shape, đổi `nn.Linear(128, 10)` thành con số khác là key mismatch hoặc shape sai ngay. Weights và kiến trúc là ==cặp không tách rời được==.
 </details>
 
 ## Tự đánh giá mức độ nắm vững
@@ -315,7 +315,7 @@ Vì file `.pt` chỉ lưu `state_dict`: dictionary tên tầng → tensor weight
 | Quiz dưới 8/10 | Chưa đủ | Làm lại [Thực hành](./02-thuc-hanh) và [chạy train.py](./03-training-model), chú ý bảng triệu chứng - chẩn đoán ở trên |
 
 > [!TIP]
-> Cách ôn hiệu quả nhất của chương này không phải đọc lại mà là **kể lại**: vẽ lại sơ đồ 8 block của CNN trên giấy và kể shape qua từng block. Làm được việc này tức là bạn nắm xương sống của cả chương.
+> Cách ôn hiệu quả nhất của chương này không phải đọc lại mà là **kể lại**: ==vẽ lại sơ đồ 8 block của CNN trên giấy và kể shape qua từng block==. Làm được việc này tức là bạn nắm xương sống của cả chương.
 
 ## Tiếp theo
 

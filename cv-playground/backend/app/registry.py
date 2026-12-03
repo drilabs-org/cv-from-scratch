@@ -7,9 +7,11 @@ from typing import Any, Callable
 
 import numpy as np
 
+StepDict = dict  # {"title": str, "image": np.ndarray, "params": dict}
 TaskHandler = Callable[
     [np.ndarray, dict[str, Any]],
-    "tuple[np.ndarray | None, dict[str, Any]]",
+    "tuple[np.ndarray | None, dict[str, Any]]"
+    " | tuple[np.ndarray | None, dict[str, Any], list[StepDict]]",
 ]
 RuntimeInfoProvider = Callable[[], dict[str, Any] | None]
 

@@ -1,5 +1,4 @@
 import torch
-import torchvision
 
 print("PyTorch:", torch.__version__)
 

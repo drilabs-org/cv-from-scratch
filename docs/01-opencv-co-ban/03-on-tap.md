@@ -5,7 +5,7 @@ description: "Trang ôn tập Project 1: kiến thức bắt buộc phải nắm
 
 # Ôn tập: Xử lý ảnh với OpenCV
 
-Trang này gom lại toàn bộ điều cần nhớ sau Project 1: từ [Python cho CV](./00-python-for-cv), [lý thuyết](./01-ly-thuyet) đến [thực hành](./02-thuc-hanh). Mục tiêu là trước khi sang Project 2, bạn tự kiểm chứng được mình thật sự nắm chương này chứ không chỉ "đã đọc qua".
+Trang này gom lại toàn bộ điều cần nhớ sau Project 1: từ [Python cho CV](./00-python-for-cv), [lý thuyết](./01-ly-thuyet) đến [thực hành](./02-thuc-hanh). Mục tiêu là trước khi sang Project 2, bạn tự kiểm chứng được mình ==thật sự nắm chương này== chứ không chỉ "đã đọc qua".
 
 Cách dùng theo thứ tự:
 
@@ -18,7 +18,7 @@ Cách dùng theo thứ tự:
 
 ## Kiến thức bắt buộc phải nắm
 
-Ba nhóm dưới đây là điều kiện tối thiểu trước khi sang chương tiếp theo. Tự kiểm tra bằng cách trả lời không nhìn tài liệu; mục nào tắc thì quay lại đúng trang tương ứng.
+Ba nhóm dưới đây là điều kiện tối thiểu trước khi sang chương tiếp theo. Tự kiểm tra bằng cách trả lời ==không nhìn tài liệu==; mục nào tắc thì quay lại đúng trang tương ứng.
 
 ### Phải giải thích được
 
@@ -89,7 +89,7 @@ mindmap
       Task p1
 ```
 
-Mẹo dùng mindmap: che tài liệu, nhìn từng nhánh lá và tự hỏi "nhánh này nói về cái gì, vì sao nó tồn tại". Nhánh nào chỉ nhớ tên mà không kể được nội dung thì đó là lỗ hổng cần đọc lại.
+Mẹo dùng mindmap: che tài liệu, nhìn từng nhánh lá và tự hỏi "nhánh này nói về cái gì, vì sao nó tồn tại". Nhánh nào chỉ nhớ tên mà không kể được nội dung thì đó là ==lỗ hổng cần đọc lại==.
 
 ## Flashcard ghi nhớ nhanh
 
@@ -141,7 +141,7 @@ Cùng một mục tiêu nhưng tình huống khác nhau thì cách làm khác nh
 
 ## Gỡ lỗi theo từng bước
 
-Khi pipeline cho kết quả sai, đi từ đầu đến cuối theo thứ tự này, đừng sửa ngẫu nhiên.
+Khi pipeline cho kết quả sai, đi từ đầu đến cuối theo thứ tự này, ==đừng sửa ngẫu nhiên==.
 
 ```timeline
 [
@@ -159,7 +159,7 @@ Khi pipeline cho kết quả sai, đi từ đầu đến cuối theo thứ tự 
 
 ## Quiz tự kiểm tra
 
-10 câu tổng hợp cả ba phần của chương. Đạt từ 8/10 trở lên là đủ điều kiện đi tiếp.
+10 câu tổng hợp cả ba phần của chương. Đạt từ ==8/10 trở lên== là đủ điều kiện đi tiếp.
 
 ```quiz
 {
@@ -239,7 +239,7 @@ Khi pipeline cho kết quả sai, đi từ đầu đến cuối theo thứ tự 
 
 ## FAQ tự kiểm tra
 
-Đọc câu hỏi, tự trả lời trong đầu rồi mới mở đáp án. Câu nào trả lời trật là biết ngay chỗ cần ôn.
+Đọc câu hỏi, tự trả lời trong đầu rồi mới mở đáp án. Câu nào trả lời trật là biết ngay ==chỗ cần ôn==.
 
 <details>
 <summary>Vì sao slicing `img[30:150, 30:150]` được coi là "nguy hiểm"?</summary>
@@ -256,7 +256,7 @@ Vì slicing cơ bản của NumPy trả về **view** chia sẻ bộ nhớ với
 <details>
 <summary>`shape` là `(H, W, C)` vậy vì sao `cv2.resize` lại nhận `(width, height)`?</summary>
 
-Đây là hai quy ước khác nhau tồn tại song song trong OpenCV: indexing mảng đi theo `(hàng, cột)` = `(y, x)`, còn nhiều API đồ hoạ (`resize`, `rectangle`, `boundingRect`) đi theo toạ độ `(x, y)` = `(width, height)`. Không có quy tắc suy luận, phải đọc tài liệu từng hàm.
+Đây là hai quy ước khác nhau tồn tại song song trong OpenCV: indexing mảng đi theo `(hàng, cột)` = `(y, x)`, còn nhiều API đồ hoạ (`resize`, `rectangle`, `boundingRect`) đi theo toạ độ `(x, y)` = `(width, height)`. Không có quy tắc suy luận, ==phải đọc tài liệu từng hàm==.
 </details>
 
 <details>
@@ -274,7 +274,7 @@ Thứ tự thử tiết kiệm nhất: Otsu trước vì một dòng là xong, k
 <details>
 <summary>Vì sao phải blur trước khi Canny hoặc threshold?</summary>
 
-Nhiễu hạt cũng là chỗ độ sáng đổi đột ngột, nên Canny sẽ nhận nhiễu là biên, threshold sẽ tạo chấm rác, và `findContours` trả về hàng nghìn contour vô nghĩa. Một lớp `GaussianBlur` mỏng loại bỏ phần lớn nhiễu hạt trước khi phân tích. Bỏ bước này không phải "cho đẹp" mà là làm pipeline gãy.
+Nhiễu hạt cũng là chỗ độ sáng đổi đột ngột, nên Canny sẽ nhận nhiễu là biên, threshold sẽ tạo chấm rác, và `findContours` trả về hàng nghìn contour vô nghĩa. Một lớp `GaussianBlur` mỏng loại bỏ phần lớn nhiễu hạt trước khi phân tích. Bỏ bước này không phải "cho đẹp" mà là ==làm pipeline gãy==.
 </details>
 
 <details>
@@ -286,7 +286,7 @@ Nhiễu hạt cũng là chỗ độ sáng đổi đột ngột, nên Canny sẽ 
 <details>
 <summary>`min_area = 500` có phải con số chuẩn dùng cho mọi ảnh không?</summary>
 
-Không, nó phụ thuộc độ phân giải ảnh: trên ảnh 4000px thì 500 là hạt nhiễu, trên ảnh 200px thì 500 có thể là cả vật thể. Cách bền hơn là đặt theo tỉ lệ diện tích ảnh, ví dụ `0.001 * img.shape[0] * img.shape[1]`. Quy tắc chung của chương này: tham số là công cụ, không phải hằng số.
+Không, nó phụ thuộc độ phân giải ảnh: trên ảnh 4000px thì 500 là hạt nhiễu, trên ảnh 200px thì 500 có thể là cả vật thể. Cách bền hơn là đặt theo tỉ lệ diện tích ảnh, ví dụ `0.001 * img.shape[0] * img.shape[1]`. Quy tắc chung của chương này: ==tham số là công cụ, không phải hằng số==.
 </details>
 
 <details>

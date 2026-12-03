@@ -5,7 +5,7 @@ description: "Mục lục Project 3: lý thuyết và thực hành nhận diện
 
 # Project 3: Nhận diện biển báo giao thông
 
-Bài toán classification gần đời thật hơn: 43 lớp, ảnh màu nhiễu và số mẫu không đều. Bạn dùng lại pipeline của Project 2, cộng thêm data augmentation và transfer learning.
+Bài toán classification gần đời thật hơn: 43 lớp, ảnh màu nhiễu và số mẫu không đều. Bạn ==dùng lại pipeline của Project 2==, cộng thêm data augmentation và transfer learning.
 
 ## Nên đọc theo thứ tự
 

@@ -47,12 +47,12 @@ GTSRB (German Traffic Sign Recognition Benchmark) gồm ~50.000 ảnh biển bá
 
 ## EDA: khám phá dữ liệu trước khi model
 
-Với dataset sạch như MNIST có thể bỏ qua, nhưng với dữ liệu thật **EDA quyết định một nửa chất lượng model**. Quy trình:
+Với dataset sạch như MNIST có thể bỏ qua, nhưng với dữ liệu thật ==EDA quyết định một nửa chất lượng model==. Quy trình:
 
 1. Đếm số mẫu mỗi lớp, phát hiện mất cân bằng.
 2. Đo kích thước ảnh, chọn kích thước đầu vào cố định (64x64 là cân bằng tốt).
 3. Nhìn mẫu bằng mắt: phát hiện ảnh tối, nghiêng, bị che.
-4. Viết nhận xét thành quyết định thiết kế:
+4. Viết nhận xét thành ==quyết định thiết kế==:
 
 | Quan sát | Hệ quả cho model |
 |----------|------------------|
@@ -64,7 +64,7 @@ Với dataset sạch như MNIST có thể bỏ qua, nhưng với dữ liệu th�
 
 ## Data augmentation
 
-Augmentation là **biến đổi ảnh train ngẫu nhiên**: xoay nhẹ, tối/sáng, dịch chuyển. Model mỗi epoch thấy phiên bản hơi khác của cùng ảnh nên học đặc trưng bền vững thay vì học thuộc pixel. Đây là cách rẻ nhất để tăng accuracy.
+Augmentation là **biến đổi ảnh train ngẫu nhiên**: xoay nhẹ, tối/sáng, dịch chuyển. Model mỗi epoch thấy phiên bản hơi khác của cùng ảnh nên học đặc trưng bền vững thay vì học thuộc pixel. Đây là ==cách rẻ nhất để tăng accuracy==.
 
 ### Nguyên tắc vàng: không phá nhãn
 
@@ -74,7 +74,7 @@ Chỉ dùng phép biến đổi giữ nguyên ý nghĩa ảnh:
 - ColorJitter sáng/tối/tương phản: an toàn, đúng với ảnh chụp nhiều điều kiện sáng.
 - **Không lật ngang** cho dataset này: biển "rẽ trái" lật thành "rẽ phải" là đổi nhãn.
 
-Augmentation **chỉ áp cho train set**. Test set giữ nguyên để đánh giá công bằng.
+Augmentation **chỉ áp cho train set**. ==Test set giữ nguyên để đánh giá công bằng==.
 
 ### Đối phó mất cân bằng
 
@@ -85,7 +85,7 @@ Hai cách phổ biến, dùng một trong hai:
 
 ## Transfer learning
 
-Train CNN từ đầu cho 43 lớp với ~26k ảnh là khó: model phải tự học mọi thứ từ biên, màu đến hình tròn, con số. Transfer learning đi đường tắt: lấy mạng đã học trên ImageNet (1.2 triệu ảnh, 1000 lớp) nơi các tầng đầu đã biết nhận đặc trưng cơ bản, chỉ cần dạy lại phần cuối.
+Train CNN từ đầu cho 43 lớp với ~26k ảnh là khó: model phải tự học mọi thứ từ biên, màu đến hình tròn, con số. Transfer learning đi đường tắt: lấy mạng đã học trên ImageNet (1.2 triệu ảnh, 1000 lớp) nơi các tầng đầu đã biết nhận đặc trưng cơ bản, chỉ cần ==dạy lại phần cuối==.
 
 ```mermaid
 flowchart LR
@@ -101,14 +101,14 @@ ResNet là chuỗi khối conv có **skip connection** (đầu ra = đầu vào 
 - **Feature extraction:** đóng băng toàn bộ backbone (`requires_grad=False`), chỉ train tầng `fc` mới. Nhanh, ít overfit, phù hợp bước đầu.
 - **Fine-tune:** mở khối cuối (ví dụ `layer4`) train tiếp với lr nhỏ hơn 10 lần. Accuracy cao hơn nhưng chậm và dễ overfit nếu lr cao.
 
-Workflow chuẩn: feature extraction trước, đo accuracy, chưa đạt thì fine-tune `layer4`.
+Workflow chuẩn: ==feature extraction trước, đo accuracy, chưa đạt thì fine-tune== `layer4`.
 
 > [!IMPORTANT]
 > Model pretrained ImageNet được train với `Normalize(mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225])`. Phải dùng đúng chuẩn hóa đó ở cả train lẫn predict, không thì backbone nhận dữ liệu lệch phân phối.
 
 ## Đánh giá theo lớp
 
-Accuracy tổng 96% có thể giấu đi một lớp chỉ đúng 60%. Với nhiều lớp và mất cân bằng, phải:
+Accuracy tổng 96% có thể ==giấu đi một lớp chỉ đúng 60%==. Với nhiều lớp và mất cân bằng, phải:
 
 - Tính **per-class accuracy**, sắp xếp lớp yếu nhất.
 - Vẽ confusion matrix theo **cụm hay nhầm** (ví dụ cụm giới hạn tốc độ) thay vì toàn bộ 43x43.
@@ -116,7 +116,7 @@ Accuracy tổng 96% có thể giấu đi một lớp chỉ đúng 60%. Với nhi
 
 ## Classification vs detection
 
-Model này chỉ **phân loại** ảnh đã cắt sẵn biển báo, không tìm được biển trong ảnh cảnh đường toàn cảnh. Đưa ảnh không phải biển báo vào thì nó vẫn đoán bừa, đôi khi với độ tin cậy cao (bản chất softmax). Tìm vị trí đối tượng trong ảnh lớn là bài toán detection, nội dung của Project 5 trong lộ trình mở rộng.
+Model này chỉ **phân loại** ảnh đã cắt sẵn biển báo, không tìm được biển trong ảnh cảnh đường toàn cảnh. Đưa ảnh không phải biển báo vào thì nó vẫn đoán bừa, đôi khi ==với độ tin cậy cao== (bản chất softmax). Tìm vị trí đối tượng trong ảnh lớn là bài toán detection, nội dung của Project 5 trong lộ trình mở rộng.
 
 ## Tiếp theo
 

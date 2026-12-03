@@ -21,7 +21,7 @@ flowchart LR
 
 ## 1. Môi trường: venv và pip
 
-Mỗi project một môi trường riêng. Lý do không phải hình thức: `opencv-python`, `torch`, `numpy` có ràng buộc phiên bản chéo nhau, cài chung vào Python hệ thống sẽ sớm tạo ra lỗi `ImportError` hoặc kết quả tính toán sai mà không rõ nguyên nhân.
+Mỗi project ==một môi trường riêng==. Lý do không phải hình thức: `opencv-python`, `torch`, `numpy` có ràng buộc phiên bản chéo nhau, cài chung vào Python hệ thống sẽ sớm tạo ra lỗi `ImportError` hoặc kết quả tính toán sai mà không rõ nguyên nhân.
 
 ```bash
 cd cv-playground
@@ -42,7 +42,7 @@ print(cv2.__version__, np.__version__)
 
 Ba quy tắc nhỏ nhưng tiết kiệm nhiều giờ:
 
-1. Luôn dùng `python -m pip` thay vì `pip`, để chắc chắn pip thuộc đúng interpreter đang active.
+1. Luôn dùng `python -m pip` thay vì `pip`, để ==chắc chắn pip thuộc đúng interpreter đang active==.
 2. Ghi phiên bản vào `requirements.txt` (`pip freeze > requirements.txt`) ngay khi pipeline chạy được.
 3. Thêm `.venv/` vào `.gitignore`.
 
@@ -79,7 +79,7 @@ Phân biệt hai cách tạo file:
 
 ## 2. Slicing: kỹ năng dùng nhiều nhất
 
-Ảnh trong OpenCV là `np.ndarray`. Mọi thao tác "cắt, thu nhỏ, đổi kênh, tô vùng" đều là slicing - không cần hàm riêng.
+Ảnh trong OpenCV là `np.ndarray`. Mọi thao tác "cắt, thu nhỏ, đổi kênh, tô vùng" đều là slicing - ==không cần hàm riêng==.
 
 ```python
 img = cv2.imread("sample.png")      # shape (400, 400, 3), dtype uint8
@@ -111,24 +111,9 @@ img = cv2.imread(filename, flags=cv2.IMREAD_COLOR)
 
 Toạ độ trong ví dụ trên: gốc `(0, 0)` ở góc trên-trái, `x` chạy theo cột (`shape[1]`), `y` chạy theo hàng (`shape[0]`):
 
-```mermaid
-flowchart TB
-    subgraph IMG["img: shape (400, 400, 3)"]
-        direction TB
-        TOP["y = 0..29, gốc (0, 0) ở trên-trái"]
-        subgraph MID["y = 30..149"]
-            direction LR
-            L["x = 0..29"]
-            ROI["roi = img[30:150, 30:150]<br>shape (120, 120, 3)"]
-            R["x = 150..399"]
-        end
-        BOT["y = 150..399, pixel cuối (399, 399)"]
-        L ~~~ ROI ~~~ R
-        TOP ~~~ ROI ~~~ BOT
-    end
-```
+![Tọa độ pixel của ảnh: gốc (0, 0) ở trên-trái, y tăng dần xuống dưới theo hàng, x tăng dần sang phải theo cột. Vùng roi = img[30:150, 30:150] tô xanh có shape (120, 120, 3)](./img/ndarray-slicing.png)
 
-Lát cắt `img[30:150, 30:150]` lấy hàng 30 đến 149 và cột 30 đến 149: đúng 120x120 pixel vì `x2`, `y2` không được tính.
+Lát cắt `img[30:150, 30:150]` lấy hàng 30 đến 149 và cột 30 đến 149: đúng 120x120 pixel vì `x2`, `y2` ==không được tính==.
 
 Bảng cú pháp cần thuộc:
 
@@ -140,7 +125,45 @@ Bảng cú pháp cần thuộc:
 | `img[::2, ::2]` | Giảm mẫu 2 lần | Nhanh, nhưng gây aliasing |
 | `img[mask]` | Các pixel thoả mask | Trả về mảng 1 chiều |
 
-Bẫy lớn nhất: **slicing trả về view, không phải bản sao**. Sửa `roi` là sửa `img`.
+### Đầy đủ biến thể của `[start:stop:step]`
+
+Bảng trên là phần hay gặp khi xử lý ảnh. Cú pháp slice đầy đủ là `[start:stop:step]` (với `stop` **không bao gồm**), dùng chung cho cả list Python lẫn `ndarray`. Bỏ trống vị trí nào thì vị trí đó nhận giá trị mặc định:
+
+**Cắt đoạn và khoảng cách:**
+
+- `a:b` - từ `a` đến trước `b`, `step = 1`
+- `a:b:s` - từ `a` đến trước `b`, nhảy cách `s` bước
+- `:b` - từ đầu đến trước `b`, `step = 1`
+- `a:` - từ `a` đến hết chiều đó, `step = 1`
+- `:` - lấy toàn bộ chiều đó (trên NumPy trả về `view`)
+
+**Bước nhảy đặc biệt:**
+
+- `::s` - lấy từ đầu đến cuối với bước nhảy `s`. `img[::2, ::2]` trong [thực hành](./02-thuc-hanh) lấy cách 1 hàng, cách 1 cột
+- `::-1` - đảo ngược thứ tự phần tử. `img[:, :, ::-1]` đảo kênh `BGR` thành `RGB`
+
+**Chỉ số âm (`-1`, `-2`, ...):**
+
+- `-k:` - lấy `k` phần tử cuối cùng
+- `:-k` - bỏ `k` phần tử cuối cùng
+
+Mẹo nhớ nhanh:
+
+- **Quy tắc biên:** luôn lấy `start` (nếu có) và **dừng trước** `stop`.
+- **Đảo chiều (`step < 0`):** `start` mặc định là cuối và `stop` mặc định là đầu. Tự điền `start`/`stop` thì phải điền theo chiều ngược lại, ví dụ `arr[5:1:-1]`.
+- **Slice trả về `view`, không copy:** `arr[a:b:s] = ...` ghi thẳng lên mảng gốc - đúng bẫy view ngay bên dưới.
+
+Ví dụ áp dụng: vì sao `img[:, :, ::-1]` đảo được kênh màu? Ba vị trí trong ngoặc tương ứng ba chiều của `img` (`y`, `x`, kênh). Hai `:` đầu giữ nguyên mọi hàng và cột, `::-1` chỉ tác động lên chiều cuối. Theo quy tắc đảo chiều ở trên, nó duyệt chiều kênh từ index `2` về `0` - tức đọc `R, G, B` thay vì `B, G, R`:
+
+```python
+img[0, 0]          # [B, G, R]: bộ ba kênh của một pixel
+img[0, 0, ::-1]    # [R, G, B]: cùng pixel, đảo thứ tự đọc kênh
+img[:, :, ::-1]    # áp dụng cho mọi pixel, shape vẫn (H, W, 3)
+```
+
+Phép này chỉ đảo **thứ tự đọc** chứ không tính lại giá trị pixel nào, nên kết quả là `view` có stride âm (xem bẫy bên dưới và NOTE về `np.ascontiguousarray`). Cách viết tường minh `img[:, :, [2, 1, 0]]` cho cùng thứ tự kênh nhưng trả về bản sao thay vì view.
+
+Bẫy lớn nhất: ==slicing trả về view, không phải bản sao==. Sửa `roi` là sửa `img`.
 
 ```python
 roi = img[30:150, 30:150]
@@ -158,7 +181,7 @@ roi[:] = 0                          # ảnh gốc không đổi
 
 ## 3. Tuple unpacking với API OpenCV
 
-Gần như mọi hàm OpenCV trả về nhiều giá trị. Không nắm quy ước này thì code sẽ đầy biến rác hoặc lỗi `too many values to unpack`.
+Gần như mọi hàm OpenCV ==trả về nhiều giá trị==. Không nắm quy ước này thì code sẽ đầy biến rác hoặc lỗi `too many values to unpack`.
 
 ```python
 ret, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -196,7 +219,7 @@ Danh sách chữ ký hay dùng:
 
 ## 4. Hàm nhỏ xếp tầng + dict dispatch
 
-Cách viết này là trái tim của `imgtool.py`. Mỗi hàm nhận một ảnh, trả một ảnh - nhờ vậy chúng lắp ghép được như ống nước:
+Cách viết này là trái tim của `imgtool.py`. Mỗi hàm ==nhận một ảnh, trả một ảnh== - nhờ vậy chúng lắp ghép được như ống nước:
 
 ```python
 def to_gray(img):
@@ -262,14 +285,14 @@ kept = [(c, a) for c, a in measured if a > 500]
 ```
 
 > [!TIP]
-> Ngưỡng `500` không phải chân lý. Nó phụ thuộc độ phân giải ảnh: ảnh 4000px thì 500 là hạt nhiễu, ảnh 200px thì 500 có thể là cả vật thể. Đặt ngưỡng theo tỉ lệ diện tích ảnh, ví dụ `0.001 * img.shape[0] * img.shape[1]`, sẽ bền hơn khi đổi ảnh đầu vào.
+> Ngưỡng `500` không phải chân lý. Nó ==phụ thuộc độ phân giải ảnh==: ảnh 4000px thì 500 là hạt nhiễu, ảnh 200px thì 500 có thể là cả vật thể. Đặt ngưỡng theo tỉ lệ diện tích ảnh, ví dụ `0.001 * img.shape[0] * img.shape[1]`, sẽ bền hơn khi đổi ảnh đầu vào.
 
 > [!NOTE]
 > Không dùng comprehension cho việc có side effect như vẽ `cv2.rectangle`. Comprehension sinh ra list; mục đích của nó là tính giá trị, không phải hành động. Vẽ thì dùng `for`.
 
 ## 6. NumPy: phần tối thiểu nhưng bắt buộc
 
-Vì ảnh là `ndarray`, vài hiểu biết NumPy quyết định code đúng hay sai âm thầm.
+Vì ảnh là `ndarray`, vài hiểu biết NumPy quyết định code đúng hay ==sai âm thầm==.
 
 **Kiểu dữ liệu.** Ảnh là `uint8` (0-255). Cộng trực tiếp sẽ **tràn số vòng quanh**, không bão hoà:
 
@@ -294,6 +317,23 @@ ratio = white / binary.size                  # tỉ lệ
 mean_brightness = gray.mean()
 ```
 
+**Điều kiện trên mảng.** Một `ndarray` ==không có giá trị đúng/sai duy nhất== - mỗi phần tử có thể "đúng" hoặc "sai" riêng - nên `if img:` ném `ValueError: The truth value of an array with more than one element is ambiguous`. Python ==từ chối đoán thay bạn==: muốn hỏi "mọi phần tử?" hay "có phần tử nào?" thì phải nói rõ. Tuỳ ý định mà chọn:
+
+```python
+if img is not None:                    # check "đọc được ảnh chưa" sau imread
+if (img > 200).any():                  # có pixel nào sáng hơn 200 không
+if (img > 200).all():                  # mọi pixel đều sáng hơn 200 không
+if img.size and (img == 255).any():    # ghép điều kiện Python + điều kiện mảng
+```
+
+Hai điểm hay nhầm:
+
+- **`is` so sánh danh tính, `==` so sánh giá trị.** `None` là singleton (cả chương trình chỉ có một object `None`) nên `img is not None` là cách check chuẩn. Còn `img == None` trên ndarray gọi `__eq__` theo từng phần tử, trả về mảng boolean - lại dính `ambiguous`. Tương tự `img1 == img2` không phải "hai ảnh giống nhau" mà là mảng boolean 3 chiều; so sánh nội dung ảnh dùng `np.array_equal(img1, img2)`.
+- **Truthiness chỉ áp dụng cho object thường:** `None`, `0`, `""`, `[]`, `{}` là falsy. Với mảng thì bỏ thói quen `if arr:` kể cả khi nó chạy được (mảng 1 phần tử) - viết rõ `arr.size > 0` sẽ không bao giờ vấp.
+
+> [!TIP]
+> `imread` trả `None` thay vì raise lỗi, `imwrite` trả `False` thay vì raise lỗi - cặp API "thất bại âm thầm" này là lý do mọi đoạn code đọc/ghi ảnh đều mở đầu bằng một check điều kiện. Nhớ check đúng kiểu: `is not None` cho `imread`, bắt giá trị trả về cho `imwrite`.
+
 > [!WARNING]
 > Đừng bao giờ `for y in range(h): for x in range(w):` để xử lý pixel. Chậm hơn hàng trăm lần so với một biểu thức NumPy, và đó cũng là lý do code CV thực tế gần như không có vòng lặp trên pixel.
 
@@ -302,7 +342,7 @@ mean_brightness = gray.mean()
 
 ## 7. argparse: entry point CLI phụ
 
-Trên CV Playground, người dùng chọn task và chỉnh tham số trên giao diện web, không qua dòng lệnh. Nhưng `imgtool.py` vẫn giữ một `main()` dùng `argparse` để chạy thử độc lập (và `train.py` ở Project 2 cũng nhận tham số kiểu này), nên kỹ năng đọc CLI vẫn cần. `argparse` cho bạn `--help`, thông báo lỗi và kiểm tra giá trị miễn phí. Đây là phần cuối của `imgtool.py`:
+Trên CV Playground, người dùng chọn task và chỉnh tham số trên giao diện web, không qua dòng lệnh. Nhưng `imgtool.py` vẫn giữ một `main()` dùng `argparse` để chạy thử độc lập (và `train.py` ở Project 2 cũng nhận tham số kiểu này), nên kỹ năng đọc CLI vẫn cần. `argparse` cho bạn `--help`, thông báo lỗi và kiểm tra giá trị ==miễn phí==. Đây là phần cuối của `imgtool.py`:
 
 ```python
 import argparse
@@ -380,6 +420,8 @@ Metadata `params` tự sinh form: `type` là `int`/`float`/`select`, `min`/`max`
 | Slicing trả view | Ảnh gốc bị sửa ngoài ý muốn | `.copy()` trước khi ghi |
 | `uint8` tràn số | Ảnh sáng bị loang lổ, đốm đen | `cv2.add` hoặc ép `int16` |
 | `imread` trả `None` | `AttributeError: 'NoneType' object has no attribute 'shape'` | Kiểm tra ngay sau khi đọc |
+| `imwrite` vào thư mục chưa có | Không file nào được tạo, không lỗi | `os.makedirs(dir, exist_ok=True)` hoặc check giá trị trả về |
+| `if img:` trên ndarray | `ValueError: truth value ... ambiguous` | `is not None` cho imread, `.any()`/`.all()` cho điều kiện pixel |
 | Quên `type=` trong argparse | Tính toán ra chuỗi, sai âm thầm | Luôn khai báo `type` |
 | Trộn BGR/RGB | Màu da và bầu trời đảo | `cv2.cvtColor` trước khi hiển thị |
 | Tham số mặc định mutable | `def f(kernel=np.ones((3, 3)))` dùng chung giữa các lần gọi | `None` rồi tạo bên trong hàm |
@@ -452,6 +494,18 @@ Metadata `params` tự sinh form: `type` là `int`/`float`/`select`, `min`/`max`
       ],
       "answer": 0,
       "explanation": "Không khai báo `type` thì giá trị luôn là `str`, và `str * int` là lặp chuỗi. Không có exception nào - đây là kiểu lỗi im lặng khó tìm nhất trong CLI."
+    },
+    {
+      "type": "single",
+      "question": "Vì sao `if img:` trên một `ndarray` ném `ValueError: The truth value of an array with more than one element is ambiguous`?",
+      "options": [
+        "Vì mảng có nhiều phần tử, Python không biết bạn muốn hỏi `any()` hay `all()`",
+        "Vì `img` chưa được chuyển sang RGB",
+        "Vì `imread` luôn trả về `None`",
+        "Vì `ndarray` không phải kiểu dữ liệu của Python"
+      ],
+      "answer": 0,
+      "explanation": "Một mảng hàng trăm nghìn phần tử không quy về một giá trị đúng/sai được. Check `imread` bằng `is not None`, check điều kiện trên pixel bằng `.any()` hoặc `.all()`."
     }
   ]
 }

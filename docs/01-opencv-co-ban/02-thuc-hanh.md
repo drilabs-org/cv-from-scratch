@@ -22,7 +22,7 @@ pip install matplotlib       # chỉ để hiển thị ảnh trong các đoạn
 
 Mở http://localhost:5173, upload một ảnh bất kỳ rồi chạy thử task `p1-grayscale` để thấy luồng hoạt động trước khi code. Các đoạn code thử nghiệm ở mục 2-5 chạy trong venv này, đặt file ở đâu cũng được (ví dụ tự tạo thư mục `scratch/`).
 
-Trong `requirements.txt`: `opencv-python-headless` là thư viện chính (import bằng `cv2`, bản headless không kéo GUI deps), `numpy` vì ảnh trong OpenCV chính là mảng NumPy, `fastapi`/`uvicorn` chạy backend, `torch` dùng cho Project 2. `matplotlib` không có sẵn vì app hiển thị ảnh trên trình duyệt; bạn vừa cài nó để các đoạn script rời xem được ảnh (`cv2.imshow` hay crash trên macOS nên tài liệu này dùng `plt.imshow`).
+Trong `requirements.txt`: `opencv-python-headless` là thư viện chính (import bằng `cv2`, bản headless không kéo GUI deps), `numpy` vì ảnh trong OpenCV chính là mảng NumPy, `fastapi`/`uvicorn` chạy backend, `torch` dùng cho Project 2. `matplotlib` không có sẵn vì app hiển thị ảnh trên trình duyệt; bạn vừa cài nó để các đoạn script rời xem được ảnh (`cv2.imshow` ==hay crash trên macOS== nên tài liệu này dùng `plt.imshow`).
 
 ### Tạo ảnh mẫu
 
@@ -32,7 +32,7 @@ Repo có sẵn `backend/app/cvlib/make_samples.py` sinh `sample.png` và `coins.
 python backend/app/cvlib/make_samples.py
 ```
 
-Nội dung chính của script, đáng gõ lại một lần để quen API vẽ hình:
+Nội dung chính của script, ==đáng gõ lại một lần để quen API vẽ hình==:
 
 ```python
 import cv2
@@ -57,7 +57,7 @@ print("Dtype:", img.dtype)   # uint8
 ```
 
 > [!WARNING]
-> `cv2.imread` trả về `None` (không báo lỗi) khi đường dẫn sai. Luôn kiểm tra `img is not None` trước khi xử lý.
+> `cv2.imread` trả về `None` (==không báo lỗi==) khi đường dẫn sai. Luôn kiểm tra `img is not None` trước khi xử lý.
 
 ## 2. Thao tác cơ bản trên ảnh
 
@@ -84,7 +84,7 @@ plt.imshow(img_rgb); plt.show()
 ```
 
 > [!WARNING]
-> Hai quy ước ngược nhau dễ gây bug: indexing là `img[y, x]` nhưng `cv2.resize` nhận `(width, height)`, còn `shape` lại là `(height, width)`.
+> Hai quy ước ngược nhau ==dễ gây bug==: indexing là `img[y, x]` nhưng `cv2.resize` nhận `(width, height)`, còn `shape` lại là `(height, width)`.
 
 ## 3. Không gian màu và histogram
 
@@ -98,11 +98,19 @@ mask2 = cv2.inRange(hsv, (170, 80, 80), (179, 255, 255))
 mask = mask1 | mask2
 result = cv2.bitwise_and(img, img, mask=mask)
 
+# Chinh sang giu nguyen sac do: sua kenh V roi quay ve BGR
+h, s, v = cv2.split(hsv)
+v = cv2.multiply(v, 1.4)            # sang them 40%, cv2.multiply tu bao hoa o 255
+brighter = cv2.cvtColor(cv2.merge([h, s, v]), cv2.COLOR_HSV2BGR)
+
 # Histogram va can bang
 hist = cv2.calcHist([gray], [0], None, [256], [0, 256])
 plt.plot(hist); plt.show()
 gray_eq = cv2.equalizeHist(gray)
 ```
+
+> [!NOTE]
+> Kenh V trong HSV chi la `max(R, G, B)`, **khong giong** `COLOR_BGR2GRAY` (`0.299R + 0.587G + 0.114B`). Tren `demo.png` gan nhu moi pixel deu khac nhau giua hai cach. Muon kiem tra thu: so sanh `gray` voi `v` bang `np.count_nonzero(gray != v)`.
 
 ## 4. Lọc ảnh và ngưỡng
 
@@ -161,7 +169,7 @@ for c in contours:
     # len(approx) == 3: tam giac | == 4: tu giac | > 4: gan tron
 ```
 
-Đếm đồng xu (đặt xu trên nền tối, chụp thẳng):
+Đếm đồng xu (đặt xu ==trên nền tối==, chụp thẳng):
 
 ```python
 img = cv2.imread("coins.jpg")
@@ -228,7 +236,7 @@ def count_objects(img, min_area=500, ksize=5, method="otsu",
 
 (Cuối file còn `main()` dùng `argparse` để chạy thử bằng dòng lệnh, xem mục 7 của [Python cho CV](./00-python-for-cv).)
 
-Điểm thiết kế đáng chú ý: hàm xếp tầng (`to_binary` gọi `to_blur` gọi `to_gray`), mọi hàm cùng kiểu `(img) -> img` nên lắp ghép được vào pipeline, và `count_objects` trả `(ảnh, số)` vì đầu ra gồm cả dữ liệu lẫn ảnh.
+Điểm thiết kế đáng chú ý: hàm xếp tầng (`to_binary` gọi `to_blur` gọi `to_gray`), mọi hàm cùng kiểu `(img) -> img` nên ==lắp ghép được vào pipeline==, và `count_objects` trả `(ảnh, số)` vì đầu ra gồm cả dữ liệu lẫn ảnh.
 
 ### Đăng ký thành task
 
@@ -291,7 +299,7 @@ def p1_count(img, params):
 - **Chữ ký cố định `(img, params) -> (ảnh, data)`:** `img` là `ndarray` BGR từ file upload, `params` là dict đã validate theo metadata. Task trả số liệu thì dùng `output="image+data"` và dict phẳng như `{"count": n}`.
 - **`params` tự sinh form:** `type` quyết định control (`int`/`float` thành slider, `select` thành dropdown), `group` xếp param vào nhóm "Advanced" gấp lại.
 - **`docs` trỏ tới file markdown** trong `tasks/docs/`, hiển thị thành panel tài liệu cạnh task; thêm file `<id>.vi.md` là có tab tiếng Việt.
-- **Không cần đụng frontend:** frontend đọc `GET /api/tasks` rồi tự dựng UI. Chỉ cần import module task trong `backend/app/main.py` để nó được đăng ký.
+- **Không cần đụng frontend:** frontend đọc `GET /api/tasks` rồi ==tự dựng UI==. Chỉ cần import module task trong `backend/app/main.py` để nó được đăng ký.
 
 ### Chạy và kiểm tra
 

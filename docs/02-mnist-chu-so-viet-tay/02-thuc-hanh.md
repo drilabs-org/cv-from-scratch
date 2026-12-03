@@ -33,7 +33,7 @@ Một script MNIST đầy đủ gồm 5 phần, tương ứng các mục bên d�
 | 5 | Đánh giá | 5 | Trong `torch.no_grad()`, đếm dự đoán đúng trên test set |
 
 > [!TIP]
-> Gõ lại code thay vì copy-paste. Mỗi lần gặp lỗi shape hay device là một lần bạn hiểu sâu hơn.
+> ==Gõ lại code thay vì copy-paste==. Mỗi lần gặp lỗi shape hay device là một lần bạn hiểu sâu hơn.
 
 ## 1. Cài đặt PyTorch
 
@@ -79,7 +79,7 @@ else:
 print("Device:", device)
 ```
 
-Với MNIST thì `cpu` đủ nhanh.
+Với MNIST thì `cpu` ==đủ nhanh==.
 
 > [!WARNING]
 > Nhớ `source .venv/bin/activate` mỗi lần mở terminal mới, nếu không `import torch` sẽ báo `ModuleNotFoundError`.
@@ -137,7 +137,7 @@ Hai bộ train/test nằm trong 2 file riêng biệt nên **không overlap lẫn
 > [!TIP]
 > Chạy lần đầu cần mạng để tải dữ liệu (~11 MB). Từ lần sau, `download=True` tự bỏ qua vì file đã có sẵn trong `./data`.
 
-Xem một batch, **luôn nhìn dữ liệu bằng mắt trước khi train**:
+Xem một batch, ==luôn nhìn dữ liệu bằng mắt trước khi train==:
 
 ```python
 import matplotlib.pyplot as plt
@@ -263,7 +263,7 @@ Epoch 3/3 | loss 0.0350 | train acc 0.9890
 (Con số của bạn sẽ lệch chút do khởi tạo ngẫu nhiên.)
 
 > [!NOTE]
-> `.to(device)` phải áp cho cả model lẫn dữ liệu, hai bên phải ở cùng thiết bị. `model.train()` bật chế độ huấn luyện, `model.eval()` dùng khi đánh giá.
+> `.to(device)` phải áp cho cả model lẫn dữ liệu, ==hai bên phải ở cùng thiết bị==. `model.train()` bật chế độ huấn luyện, `model.eval()` dùng khi đánh giá.
 
 | Dấu hiệu | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
@@ -276,7 +276,7 @@ Epoch 3/3 | loss 0.0350 | train acc 0.9890
 > Đừng bỏ `optimizer.zero_grad()`. Thiếu dòng này, gradient của các batch cộng dồn vào nhau và loss dao động hoặc tăng dần.
 
 > [!TIP]
-> Bốn dòng `outputs → loss → zero_grad → backward → step` là khuôn mẫu của **mọi** training loop PyTorch, từ MNIST đến mô hình ngôn ngữ lớn. Thuộc lòng nó là đủ.
+> Bốn dòng `outputs → loss → zero_grad → backward → step` là khuôn mẫu của **mọi** training loop PyTorch, từ MNIST đến mô hình ngôn ngữ lớn. ==Thuộc lòng nó là đủ==.
 
 ## 5. Đánh giá
 
@@ -303,7 +303,7 @@ plt.show()
 > [!NOTE]
 > `model.eval()` + `torch.no_grad()` là cặp đi cùng nhau: cái đầu chuyển model sang chế độ đánh giá, cái sau tắt tính gradient để nhanh hơn và tiết kiệm bộ nhớ.
 
-**Cách đọc confusion matrix:** hàng là nhãn đúng, cột là nhãn model đoán. Đường chéo là số lần đoán đúng, ô ngoài đường chéo là các cặp bị nhầm. Hãy tìm ô ngoài đường chéo sáng nhất, thường là 4↔9 hoặc 3↔5.
+**Cách đọc confusion matrix:** hàng là nhãn đúng, cột là nhãn model đoán. Đường chéo là số lần đoán đúng, ô ngoài đường chéo là các cặp bị nhầm. Hãy tìm ô ngoài đường chéo ==sáng nhất==, thường là 4↔9 hoặc 3↔5.
 
 Xem trực tiếp các mẫu sai:
 
@@ -328,7 +328,7 @@ plt.show()
 ```
 
 > [!TIP]
-> Nhìn các ảnh sai, bạn sẽ thấy nhiều ảnh chính con người cũng đọc nhầm. Đó là dấu hiệu model đã gần chạm giới hạn của dữ liệu, không phải lỗi code.
+> Nhìn các ảnh sai, bạn sẽ thấy nhiều ảnh chính con người cũng đọc nhầm. Đó là dấu hiệu model đã ==gần chạm giới hạn của dữ liệu==, không phải lỗi code.
 
 Lấy độ tin cậy bằng softmax:
 
@@ -432,7 +432,7 @@ def p2_digit(img, params):
 
 (Snippet rút gọn: bản đầy đủ trong repo còn param `pad` và trả thêm `note` khi ảnh trống không detect được chữ.)
 
-Chiêu hay của task này: nó trả về **chính ảnh 28x28 model nhìn thấy** (phóng to lên 280x280), nên khi đoán sai bạn nhìn ngay được tiền xử lý đúng hay chưa, thay vì chỉ có con số accuracy.
+Chiêu hay của task này: nó trả về **chính ảnh 28x28 model nhìn thấy** (phóng to lên 280x280), nên khi đoán sai bạn nhìn ngay được tiền xử lý đúng hay chưa, ==thay vì chỉ có con số accuracy==.
 
 ### Chạy thử
 
@@ -445,10 +445,10 @@ Chạy `./dev.sh`, mở http://localhost:5173, chọn `p2-digit`, upload ảnh c
 | Kết quả thất thường | Ánh sáng, nét khác MNIST | Viết nét đậm, chụp đủ sáng |
 
 > [!TIP]
-> 90% lỗi suy luận nằm ở tiền xử lý chứ không ở model. Task này đã trả ảnh 28x28 về UI nên bạn luôn nhìn được chính xác thứ đưa vào model mà không cần `imshow`.
+> 90% lỗi suy luận nằm ở ==tiền xử lý== chứ không ở model. Task này đã trả ảnh 28x28 về UI nên bạn luôn nhìn được chính xác thứ đưa vào model mà không cần `imshow`.
 
 > [!WARNING]
-> Normalize lúc inference phải dùng đúng `MNIST_MEAN`/`MNIST_STD` đã train. Đây chính là domain shift: model chỉ giỏi trên dữ liệu trông giống dữ liệu nó đã học.
+> Normalize lúc inference phải dùng đúng `MNIST_MEAN`/`MNIST_STD` đã train. Đây chính là domain shift: model chỉ giỏi trên dữ liệu ==trông giống dữ liệu nó đã học==.
 
 ## Bài tập
 

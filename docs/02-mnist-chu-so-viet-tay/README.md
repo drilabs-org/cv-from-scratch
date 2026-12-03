@@ -5,7 +5,7 @@ description: "Mục lục Project 2: lý thuyết CNN trên MNIST, thực hành,
 
 # Project 2: Nhận diện chữ số viết tay
 
-Lần đầu bạn để máy tự học quy tắc từ dữ liệu thay vì viết tay như ở Project 1. MNIST nhỏ, sạch và train được trên CPU nên rất hợp để nắm trọn pipeline deep learning.
+==Lần đầu bạn để máy tự học quy tắc từ dữ liệu== thay vì viết tay như ở Project 1. MNIST nhỏ, sạch và train được trên CPU nên rất hợp để nắm trọn pipeline deep learning.
 
 ## Nên đọc theo thứ tự
 

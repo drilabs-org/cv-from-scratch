@@ -113,7 +113,7 @@ test_transform = transforms.Compose([
 ])
 ```
 
-Xem augmentation hoạt động (cùng một ảnh, nhiều phiên bản):
+Xem augmentation hoạt động (==cùng một ảnh, nhiều phiên bản==):
 
 ```python
 aug_set = datasets.GTSRB("./data", split="train",
@@ -128,7 +128,7 @@ for ax in axes: ax.axis("off")
 plt.show()
 ```
 
-DataLoader, kèm sampler bù mất cân bằng (chọn 1 trong 2 cách):
+DataLoader, kèm sampler bù mất cân bằng (==chọn 1 trong 2 cách==):
 
 ```python
 from torch.utils.data import DataLoader, WeightedRandomSampler
@@ -181,7 +181,7 @@ optimizer = torch.optim.Adam([
 
 ## 5. Huấn luyện
 
-Training loop tái sử dụng từ Project 2:
+Training loop ==tái sử dụng từ Project 2==:
 
 ```python
 device = "cuda" if torch.cuda.is_available() else \
@@ -299,7 +299,7 @@ def predict(model, img_bgr):
             for v, i in zip(top.values, top.indices)]
 ```
 
-File đăng ký `backend/app/tasks/p3_gtsrb.py` gần như copy khung của `p2_mnist.py`: nạp model lazy, trả `output="data"` vì task chỉ trả nhãn, không có ảnh đầu ra:
+File đăng ký `backend/app/tasks/p3_gtsrb.py` ==gần như copy khung== của `p2_mnist.py`: nạp model lazy, trả `output="data"` vì task chỉ trả nhãn, không có ảnh đầu ra:
 
 ```python
 from pathlib import Path
@@ -340,7 +340,7 @@ def p3_sign(img, params):
     return None, {"top3": gtsrb.predict(model, img)}
 ```
 
-Đừng quên hai thứ nhỏ nhưng bắt buộc: thêm `from app.tasks import p3_gtsrb` vào `backend/app/main.py` để task được đăng ký, và tạo `tasks/docs/p3-sign.md` nếu muốn có panel tài liệu.
+Đừng quên hai thứ nhỏ nhưng ==bắt buộc==: thêm `from app.tasks import p3_gtsrb` vào `backend/app/main.py` để task được đăng ký, và tạo `tasks/docs/p3-sign.md` nếu muốn có panel tài liệu.
 
 Chạy `./dev.sh`, upload ảnh biển báo vào `p3-sign`, kết quả mong đợi:
 
@@ -349,10 +349,10 @@ top3: Dung lai (94.20%) | Nhuong duong (3.80%) | Cam di vao (1.10%)
 ```
 
 > [!WARNING]
-> Transform lúc predict phải y hệt `test_transform` lúc train. Sai normalize là lỗi số 1 khiến model tốt lúc test nhưng tệ lúc dùng thật.
+> Transform lúc predict phải y hệt `test_transform` lúc train. Sai normalize là ==lỗi số 1== khiến model tốt lúc test nhưng tệ lúc dùng thật.
 
 > [!NOTE]
-> Task trả ảnh `None` là hợp lệ: `output="data"` báo cho frontend chỉ hiển thị phần số liệu. Muốn vẽ nhãn lên ảnh và trả về thì đổi thành `output="image+data"`.
+> Task trả ảnh `None` là ==hợp lệ==: `output="data"` báo cho frontend chỉ hiển thị phần số liệu. Muốn vẽ nhãn lên ảnh và trả về thì đổi thành `output="image+data"`.
 
 ## Bài tập
 

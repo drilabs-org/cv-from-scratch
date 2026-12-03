@@ -5,7 +5,7 @@ description: "Mục lục Project 1: Python cho CV, lý thuyết xử lý ảnh,
 
 # Project 1: Xử lý ảnh với OpenCV
 
-Điểm xuất phát của cả lộ trình: ảnh chỉ là một mảng số, và bạn sẽ học cách đọc, biến đổi và đo đạc nó mà chưa cần machine learning.
+Điểm xuất phát của cả lộ trình: ==ảnh chỉ là một mảng số==, và bạn sẽ học cách đọc, biến đổi và đo đạc nó mà chưa cần machine learning.
 
 ## Nên đọc theo thứ tự
 

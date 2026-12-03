@@ -5,6 +5,7 @@ from pathlib import Path
 
 import cv2
 
+from app.cvlib.pipeline import Pipeline
 from app.registry import TaskExecutionError, register_task
 
 PROJECT = "mnist-digits"
@@ -112,8 +113,12 @@ def _runtime_info():
 )
 def p2_digit(img, params):
     mnist, model = _get_model()
+    pipe = Pipeline(img)
     img28 = mnist.preprocess(
-        img, invert=params.get("invert", "auto"), pad=params.get("pad", 20)
+        img,
+        invert=params.get("invert", "auto"),
+        pad=params.get("pad", 20),
+        pipe=pipe,
     )
     top3 = mnist.predict(model, img28)
     data = {"top3": top3}
@@ -121,4 +126,8 @@ def p2_digit(img, params):
         data["note"] = "no digit detected"
     # show the exact tensor the model saw, enlarged for visibility
     view = cv2.resize(img28, (280, 280), interpolation=cv2.INTER_NEAREST)
-    return view, data
+    pipe.add(
+        "Model input", view,
+        normalize=f"mean={mnist.MNIST_MEAN} std={mnist.MNIST_STD}",
+    )
+    return view, data, pipe.steps

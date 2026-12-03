@@ -20,7 +20,7 @@ Train model y hệt vậy:
 - **Bạn sửa** = loss function đo mức sai, optimizer chỉnh weights.
 - **Lặp lại vài nghìn lần** = training loop qua từng batch, nhiều epoch.
 
-Điểm khác duy nhất: "đứa trẻ" của bạn chỉ là một cụm ~225.000 con số (weights), và "sửa" là phép trừ gradient. Phần còn lại giống hệt.
+Điểm khác duy nhất: "đứa trẻ" của bạn ==chỉ là một cụm ~225.000 con số== (weights), và "sửa" là phép trừ gradient. Phần còn lại giống hệt.
 
 ## Input của một lần train
 
@@ -43,7 +43,7 @@ flowchart LR
     D --> F["Con số đánh giá<br />loss, accuracy"]
 ```
 
-Lưu ý quan trọng: model lúc khởi tạo là **random**. Nó đoán đúng ~10% (đoán mò trong 10 class). Toàn bộ "trí tuệ" của model sau khi train nằm trong weights được cập nhật dần, không có gì khác.
+Lưu ý quan trọng: model lúc khởi tạo là **random**. Nó đoán đúng ~10% (đoán mò trong 10 class). Toàn bộ "trí tuệ" của model sau khi train nằm trong weights được cập nhật dần, ==không có gì khác==.
 
 ## Output: train xong bạn cầm gì trong tay
 
@@ -57,11 +57,11 @@ print(list(state.keys()))  # ['features.0.weight', 'features.0.bias', ...]
 ```
 
 > [!CAUTION]
-> File `.pt` **không phải** model hoàn chỉnh, nó chỉ là đống số. Muốn dùng phải có code kiến trúc khớp từng key (`DigitCNN` trong `cvlib/mnist.py`). Đổi kiến trúc dù chỉ một con số trong `nn.Linear(128, 10)` là file weights cũ vứt đi, phải train lại. Đây là lý do `load_model()` trong `mnist.py` luôn dựng `DigitCNN()` trước rồi mới `load_state_dict()`.
+> File `.pt` **không phải** model hoàn chỉnh, nó ==chỉ là đống số==. Muốn dùng phải có code kiến trúc khớp từng key (`DigitCNN` trong `cvlib/mnist.py`). Đổi kiến trúc dù chỉ một con số trong `nn.Linear(128, 10)` là file weights cũ vứt đi, phải train lại. Đây là lý do `load_model()` trong `mnist.py` luôn dựng `DigitCNN()` trước rồi mới `load_state_dict()`.
 
 ### Con số đánh giá
 
-Train xong bạn có: loss cuối mỗi epoch, train accuracy, và quan trọng nhất là **test accuracy** trên 10.000 ảnh model chưa từng thấy. Con số này quyết định model dùng được hay không, chứ không phải train accuracy.
+Train xong bạn có: loss cuối mỗi epoch, train accuracy, và quan trọng nhất là **test accuracy** trên 10.000 ảnh model chưa từng thấy. ==Con số này quyết định model dùng được hay không==, chứ không phải train accuracy.
 
 ## Vòng lặp train, phóng to từng dòng
 
@@ -76,7 +76,7 @@ for images, labels in train_loader:    # 1 batch = 64 anh + 64 nhan dung
     optimizer.step()                   # cap nhat weights theo huong giam loss
 ```
 
-Đếm cho vui: 60.000 ảnh / batch 64 ≈ **938 iterations mỗi epoch**, nhân 3 epoch ≈ **2.800 lần cập nhật weights**. Từ random lên ~99% chỉ sau chưa đầy 3 nghìn bước chỉnh. Đây là lý do gradient descent đáng kinh ngạc.
+Đếm cho vui: 60.000 ảnh / batch 64 ≈ **938 iterations mỗi epoch**, nhân 3 epoch ≈ **2.800 lần cập nhật weights**. ==Từ random lên ~99% chỉ sau chưa đầy 3 nghìn bước chỉnh==. Đây là lý do gradient descent đáng kinh ngạc.
 
 Ba khái niệm hay nhầm:
 
@@ -95,7 +95,7 @@ Khi làm project khác, data đến từ các nguồn:
 - **Tự thu thập:** chụp, crawl, gán nhãn tay. Project 3 (biển báo giao thông) sẽ chạm vào dạng data "ngoài đời" này, lộn xộn hơn nhiều.
 
 > [!TIP]
-> Thói quen vàng: **luôn nhìn data bằng mắt trước khi train**. `imshow` vài chục ảnh, kiểm tra nhãn có đúng không. Bug dữ liệu (nhãn lệch, ảnh hỏng, invert ngược) là nguyên nhân số 1 khiến model "học mãi không khôn", và không optimizer nào cứu được data sai.
+> Thói quen vàng: **luôn nhìn data bằng mắt trước khi train**. `imshow` vài chục ảnh, kiểm tra nhãn có đúng không. Bug dữ liệu (nhãn lệch, ảnh hỏng, invert ngược) là ==nguyên nhân số 1== khiến model "học mãi không khôn", và không optimizer nào cứu được data sai.
 
 ## Đọc kết quả train: tốt hay chưa?
 
@@ -117,7 +117,7 @@ Test acc: 0.9896 (9896/10000)
 - **Loss = NaN** = thường do learning rate quá lớn, gradient nổ.
 
 > [!NOTE]
-> Mỗi lần chạy kết quả sẽ lệch nhau một chút (weights khởi tạo random, batch shuffle random). Sai số ±0.3% giữa hai lần train là chuyện thường, đừng hoảng.
+> Mỗi lần chạy kết quả sẽ lệch nhau một chút (weights khởi tạo random, batch shuffle random). Sai số ±0.3% giữa hai lần train là chuyện thường, ==đừng hoảng==.
 
 ## Những bẫy người mới hay vấp
 
@@ -154,7 +154,7 @@ cv-playground/backend/app/
     └── p2_mnist.py   # task p2-digit wrap mnist.py cho web app
 ```
 
-Tách riêng `mnist.py` (định nghĩa + inference) và `train.py` (training) là pattern phổ biến: code dùng model chỉ import phần inference, không lôi theo cả training loop. Task `p2-digit` trên web app cũng chỉ import `mnist.py`.
+Tách riêng `mnist.py` (định nghĩa + inference) và `train.py` (training) là ==pattern phổ biến==: code dùng model chỉ import phần inference, không lôi theo cả training loop. Task `p2-digit` trên web app cũng chỉ import `mnist.py`.
 
 ## Bước 2: Chạy train lần đầu
 
@@ -165,7 +165,7 @@ Tách riêng `mnist.py` (định nghĩa + inference) và `train.py` (training) l
 Script tự làm hết: tải MNIST về `cvlib/data` nếu chưa có, dựng `DigitCNN`, train 3 epoch trên CPU, chấm điểm trên test set, lưu weights vào `cvlib/models/mnist_cnn.pt`. (Đường dẫn trong script tính theo vị trí file nên chạy từ đâu cũng được; `cd backend/app/cvlib` rồi `python train.py` cũng tương đương.)
 
 > [!NOTE]
-> Mặc định `--device cpu`. Nghe ngược đời nhưng có lý do: MNIST nhỏ, CPU train xong trong ~1 phút, và `mps` từng crash với torch 2.15 trên macOS 14 (ghi chú trong help của script). Với dataset nhỏ, CPU ổn định quan trọng hơn GPU nhanh.
+> Mặc định `--device cpu`. Nghe ngược đời nhưng có lý do: MNIST nhỏ, ==CPU train xong trong ~1 phút==, và `mps` từng crash với torch 2.15 trên macOS 14 (ghi chú trong help của script). Với dataset nhỏ, CPU ổn định quan trọng hơn GPU nhanh.
 
 ## Bước 3: Đọc output
 
@@ -212,7 +212,7 @@ print(predict(model, img28))
 # [{'label': '7', 'prob': 0.9999}, ...]
 ```
 
-Nếu load được và predict đúng, pipeline train → lưu → load → inference đã khép kín. Đây mới là bài test thật của quá trình train, chứ không phải con số accuracy. File `models/mnist_cnn.pt` vừa sinh ra cũng chính là file task `p2-digit` trong CV Playground nạp lên khi chạy, nên train xong là web app dùng được model mới ngay.
+Nếu load được và predict đúng, pipeline train → lưu → load → inference đã khép kín. ==Đây mới là bài test thật== của quá trình train, chứ không phải con số accuracy. File `models/mnist_cnn.pt` vừa sinh ra cũng chính là file task `p2-digit` trong CV Playground nạp lên khi chạy, nên train xong là web app dùng được model mới ngay.
 
 ## Dùng model tự train trong CV Playground
 

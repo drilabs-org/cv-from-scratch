@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  ChartColumnIcon,
   CornerDownLeftIcon,
   PlayIcon,
   RotateCcwIcon,
@@ -18,16 +19,31 @@ import {
 } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { AnalyticsPanel } from '@/components/analytics-panel'
 import { DocsPanel } from '@/components/docs-panel'
 import {
   ParamsForm,
   defaultsFor,
   type ParamValues,
 } from '@/components/params-form'
+import { PipelineCard } from '@/components/pipeline-card'
 import { ResultView } from '@/components/result-view'
-import { TaskSidebar } from '@/components/task-sidebar'
+import { TaskSidebar, type SidebarSpecial } from '@/components/task-sidebar'
 import { ThemeToggle } from '@/components/theme-toggle'
 import type { TaskMeta, TaskResult } from '@/types'
+
+// Special pages render a dedicated panel instead of the metadata-driven
+// task card; each gets its own /api/* endpoint (not the task registry).
+const SPECIAL_PAGES: readonly SidebarSpecial[] = [
+  { id: 'analytics', name: 'Image analytics', icon: ChartColumnIcon },
+]
+const SPECIAL_IDS: ReadonlySet<string> = new Set(SPECIAL_PAGES.map((p) => p.id))
+
+function resolvePathId(tasks: TaskMeta[]): string | null {
+  const pathId = window.location.pathname.split('/').filter(Boolean)[0]
+  if (pathId && SPECIAL_IDS.has(pathId)) return pathId
+  return (tasks.find((t) => t.id === pathId) ?? tasks[0])?.id ?? null
+}
 
 interface TaskState {
   params: ParamValues
@@ -62,11 +78,10 @@ export default function App() {
       })
       .then((list: TaskMeta[]) => {
         setTasks(list)
-        const pathId = window.location.pathname.split('/').filter(Boolean)[0]
-        const initialTask = list.find((item) => item.id === pathId) ?? list[0]
-        setSelectedId(initialTask?.id ?? null)
-        if (initialTask && window.location.pathname !== `/${initialTask.id}`) {
-          window.history.replaceState(null, '', `/${initialTask.id}`)
+        const initialId = resolvePathId(list)
+        setSelectedId(initialId)
+        if (initialId && window.location.pathname !== `/${initialId}`) {
+          window.history.replaceState(null, '', `/${initialId}`)
         }
       })
       .catch((e) => setTasksError(e instanceof Error ? e.message : String(e)))
@@ -76,11 +91,10 @@ export default function App() {
     if (!tasks) return
 
     const syncTaskFromLocation = () => {
-      const pathId = window.location.pathname.split('/').filter(Boolean)[0]
-      const nextTask = tasks.find((item) => item.id === pathId) ?? tasks[0]
-      setSelectedId(nextTask?.id ?? null)
-      if (nextTask && window.location.pathname !== `/${nextTask.id}`) {
-        window.history.replaceState(null, '', `/${nextTask.id}`)
+      const nextId = resolvePathId(tasks)
+      setSelectedId(nextId)
+      if (nextId && window.location.pathname !== `/${nextId}`) {
+        window.history.replaceState(null, '', `/${nextId}`)
       }
     }
 
@@ -193,9 +207,9 @@ export default function App() {
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {task && (
+          {(task || (selectedId !== null && SPECIAL_IDS.has(selectedId))) && (
             <Badge variant="outline" className="font-mono text-[11px]">
-              {task.project}
+              {task?.project ?? 'tools'}
             </Badge>
           )}
           <ThemeToggle />
@@ -209,6 +223,7 @@ export default function App() {
               tasks={tasks}
               selectedId={selectedId}
               onSelect={selectTask}
+              specials={SPECIAL_PAGES}
             />
           ) : (
             <div className="flex flex-col gap-2 p-3">
@@ -229,7 +244,17 @@ export default function App() {
             </Alert>
           )}
 
-          {task && ts && (
+          {selectedId === 'analytics' && (
+            <AnalyticsPanel
+              file={file}
+              previewUrl={previewUrl}
+              fileName={file?.name}
+              onFile={handleFile}
+              onClear={clearImage}
+            />
+          )}
+
+          {selectedId !== 'analytics' && task && ts && (
             <div className="flex flex-col gap-4">
               <Card>
                 <CardHeader>
@@ -292,6 +317,10 @@ export default function App() {
                 </CardContent>
               </Card>
 
+              {ts.result?.steps && ts.result.steps.length > 0 && (
+                <PipelineCard steps={ts.result.steps} taskId={task.id} />
+              )}
+
               <Card>
                 <CardHeader>
                   <CardTitle>Docs</CardTitle>
@@ -318,7 +347,7 @@ export default function App() {
           />
           {tasks ? `${tasks.length} tasks` : 'connecting'}
         </span>
-        {task && <span className="truncate">{task.id}</span>}
+        {selectedId && <span className="truncate">{selectedId}</span>}
         <span className="ml-auto hidden items-center gap-1 sm:flex">
           {isMac ? 'Cmd' : 'Ctrl'}
           <CornerDownLeftIcon className="size-3" />

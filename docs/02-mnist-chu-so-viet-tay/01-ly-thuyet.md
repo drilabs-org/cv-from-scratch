@@ -5,7 +5,7 @@ description: "Lý thuyết Project 2: học từ dữ liệu, tensor, kiến tr�
 
 # Project 2: Nhận diện chữ số viết tay với MNIST
 
-Ở Project 1, mọi quy tắc nhận diện đều do bạn chọn tay (ngưỡng, kernel, diện tích tối thiểu). Project này lật ngược cách làm: **đưa cho máy hàng nghìn ví dụ có nhãn, để nó tự tìm ra quy tắc**. Đây là bản chất của machine learning cho ảnh.
+Ở Project 1, mọi quy tắc nhận diện đều do bạn chọn tay (ngưỡng, kernel, diện tích tối thiểu). Project này lật ngược cách làm: ==đưa cho máy hàng nghìn ví dụ có nhãn, để nó tự tìm ra quy tắc==. Đây là bản chất của machine learning cho ảnh.
 
 MNIST là dataset kinh điển: 70.000 ảnh xám 28x28 của chữ số viết tay (0-9). Nó đủ sạch để train trên CPU trong vài phút, nhưng vẫn đủ thật để học trọn vẹn pipeline deep learning.
 
@@ -88,7 +88,7 @@ Model "học" nghĩa là **tự điều chỉnh hàng chục nghìn tham số b�
 | Số lớp | 10 |
 | Dung lượng | khoảng 11 MB nén |
 
-Chữ số trong MNIST được lấy từ dữ liệu của NIST (viết bởi nhân viên điều tra dân số và học sinh trung học Mỹ), sau đó được xử lý sẵn: thu nhỏ về 28x28, **canh giữa** và để nét chữ trắng trên nền đen. Chính việc "làm sạch sẵn" này khiến MNIST dễ, nhưng cũng là lý do ảnh tự chụp ngoài đời không giống MNIST (xem [Domain shift](#domain-shift)).
+Chữ số trong MNIST được lấy từ dữ liệu của NIST (viết bởi nhân viên điều tra dân số và học sinh trung học Mỹ), sau đó được xử lý sẵn: thu nhỏ về 28x28, **canh giữa** và để nét chữ trắng trên nền đen. Chính việc "làm sạch sẵn" này khiến MNIST dễ, nhưng ==cũng là lý do ảnh tự chụp ngoài đời không giống MNIST== (xem [Domain shift](#domain-shift)).
 
 Về bản chất, mỗi ảnh chỉ là một bảng 28x28 số:
 
@@ -103,7 +103,7 @@ Về bản chất, mỗi ảnh chỉ là một bảng 28x28 số:
   0   0 255 100   0   0   0
 ```
 
-Model không "thấy" chữ 7, nó chỉ nhận 784 con số này và phải đoán nhãn.
+Model không "thấy" chữ 7, nó ==chỉ nhận 784 con số== và phải đoán nhãn.
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ Vì sao MNIST được chọn làm bài học đầu tiên:
 
 ### Train/test split
 
-Model học trên tập **train** (60.000 ảnh) và được chấm điểm trên tập **test** (10.000 ảnh) chưa từng thấy.
+Model học trên tập **train** (60.000 ảnh) và được chấm điểm trên tập **test** (10.000 ảnh) ==chưa từng thấy==.
 
 > [!WARNING]
 > Đánh giá trên dữ liệu đã học thì "học thuộc lòng" cũng đạt 100%, con số đó không phản ánh khả năng thật. Luôn báo cáo accuracy trên tập test.
@@ -140,7 +140,7 @@ Thực hành chuyên nghiệp còn tách thêm **validation set** từ train set
 
 ### Tensor
 
-`torch.Tensor` tương tự `np.ndarray` nhưng chạy được trên GPU và hỗ trợ đạo hàm tự động. `images.shape` của một batch trả về `torch.Size([64, 1, 28, 28])`, đọc theo quy ước **NCHW** của PyTorch:
+`torch.Tensor` tương tự `np.ndarray` nhưng ==chạy được trên GPU và hỗ trợ đạo hàm tự động==. `images.shape` của một batch trả về `torch.Size([64, 1, 28, 28])`, đọc theo quy ước **NCHW** của PyTorch:
 
 ```text
 [64,  1,   28,   28 ]
@@ -163,11 +163,11 @@ Vài điểm hay gặp:
 
 ### Batch
 
-Model học theo nhóm ảnh (ví dụ 64 ảnh mỗi lần) thay vì từng ảnh một. Lý do: nhanh hơn nhiều nhờ tính song song, và gradient trung bình trên cả nhóm ổn định hơn so với gradient của một ảnh đơn lẻ.
+Model học theo nhóm ảnh (ví dụ 64 ảnh mỗi lần) thay vì từng ảnh một. Lý do: nhanh hơn nhiều nhờ tính song song, và gradient trung bình trên cả nhóm ==ổn định hơn== so với gradient của một ảnh đơn lẻ.
 
 ### Normalize
 
-Đưa giá trị pixel về quanh 0 giúp training ổn định và nhanh hội tụ. Với MNIST mọi tutorial đều dùng:
+Đưa giá trị pixel về ==quanh 0== giúp training ổn định và nhanh hội tụ. Với MNIST mọi tutorial đều dùng:
 
 ```python
 transforms.Normalize((0.1307,), (0.3081,))  # mean, std
@@ -236,7 +236,7 @@ print(data.mean().item(), data.std().item())   # ~0.1307, ~0.3081
 Mean/std là tuple chứ không phải số trần vì `Normalize` nhận giá trị **theo từng kênh màu**: ảnh xám 1 kênh nên tuple 1 phần tử, ảnh màu RGB là 3 phần tử, ví dụ `Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))`.
 
 > [!TIP]
-> Bỏ `Normalize` thì model MNIST vẫn train được và vẫn đạt accuracy cao vì bài toán dễ, chỉ chậm hơn và kém ổn định hơn. Với bài toán khó hoặc mạng sâu, thiếu bước này có thể làm training thất bại hẳn.
+> Bỏ `Normalize` thì model MNIST vẫn train được và vẫn đạt accuracy cao vì bài toán dễ, chỉ chậm hơn và kém ổn định hơn. Với bài toán khó hoặc mạng sâu, thiếu bước này có thể ==làm training thất bại hẳn==.
 
 > [!TIP]
 > **Quy tắc vàng:** transform dùng lúc train phải dùng **y hệt** lúc suy luận. Lệch một con số normalize là model đoán sai mà không báo lỗi gì.
@@ -275,7 +275,7 @@ CNN là nền tảng của hầu hết hệ thống thị giác máy tính: nh�
 
 ### Vì sao không duỗi phẳng ảnh
 
-Duỗi ảnh 28x28 thành vector 784 số phá hủy thông tin không gian: hai pixel cạnh nhau và hai pixel xa nhau được đối xử như nhau, trong khi nét chữ tạo bởi quan hệ giữa các pixel **gần nhau**. CNN giữ cấu trúc 2 chiều, học mẫu cục bộ (nét cong, góc) rồi ghép dần thành khái niệm lớn.
+Duỗi ảnh 28x28 thành vector 784 số ==phá hủy thông tin không gian==: hai pixel cạnh nhau và hai pixel xa nhau được đối xử như nhau, trong khi nét chữ tạo bởi quan hệ giữa các pixel **gần nhau**. CNN giữ cấu trúc 2 chiều, học mẫu cục bộ (nét cong, góc) rồi ghép dần thành khái niệm lớn.
 
 ### Kiến trúc dùng trong project
 
@@ -456,7 +456,7 @@ $$\mathrm{ReLU}(x) = \max(0, x)$$
 
 Giữ nguyên số dương, biến số âm thành 0. Đặt sau mỗi tầng Conv và Linear, **trừ tầng Linear cuối cùng** (tầng cuối cần xuất điểm số thô, có thể âm).
 
-**Vì sao bắt buộc phải có?** Nếu không có nó, xếp chồng nhiều phép nhân ma trận chỉ tương đương **một** phép nhân duy nhất (tích của các phép tuyến tính vẫn là tuyến tính): mạng 10 tầng cũng không mạnh hơn mạng 1 tầng. ReLU chèn điểm "gãy" vào giữa các tầng nên mạng học được quan hệ cong, gấp khúc, ví dụ "kích hoạt mạnh khi có đồng thời nét ngang và nét cong" thay vì chỉ cộng dồn tín hiệu.
+**Vì sao bắt buộc phải có?** Nếu không có nó, xếp chồng nhiều phép nhân ma trận chỉ tương đương **một** phép nhân duy nhất (tích của các phép tuyến tính vẫn là tuyến tính): mạng 10 tầng cũng ==không mạnh hơn mạng 1 tầng==. ReLU chèn điểm "gãy" vào giữa các tầng nên mạng học được quan hệ cong, gấp khúc, ví dụ "kích hoạt mạnh khi có đồng thời nét ngang và nét cong" thay vì chỉ cộng dồn tín hiệu.
 
 ### Bảng tổng kết các tầng
 
@@ -502,7 +502,7 @@ $$\mathcal{L} = -z_y + \log \sum_{j=0}^{9} e^{z_j}$$
 
 $$\theta \leftarrow \theta - \eta \, \nabla_\theta \mathcal{L}$$
 
-$\eta$ là learning rate; $\nabla_\theta \mathcal{L}$ là gradient, do `loss.backward()` tính bằng **quy tắc chuỗi (chain rule)** lan truyền ngược từ loss về từng tầng. `SGD` áp dụng đúng công thức này; `Adam` là biến thể tự điều chỉnh độ lớn bước riêng cho từng tham số nên thường hội tụ nhanh và ít nhạy với `lr` hơn.
+$\eta$ là learning rate; $\nabla_\theta \mathcal{L}$ là gradient, do `loss.backward()` tính bằng **quy tắc chuỗi (chain rule)** lan truyền ngược từ loss về từng tầng. `SGD` áp dụng đúng công thức này; `Adam` là biến thể ==tự điều chỉnh độ lớn bước riêng cho từng tham số== nên thường hội tụ nhanh và ít nhạy với `lr` hơn.
 
 Các thuật ngữ cần nhớ:
 
@@ -532,11 +532,11 @@ Train accuracy tăng nhưng test accuracy chững hoặc giảm nghĩa là model
 | Underfitting | Thấp | Thấp | Model quá yếu hoặc train chưa đủ |
 
 > [!NOTE]
-> Overfitting là cái bẫy trung tâm của ML. Project 3 sẽ đối phó bằng data augmentation.
+> Overfitting là ==cái bẫy trung tâm của ML==. Project 3 sẽ đối phó bằng data augmentation.
 
 ## Đánh giá
 
-- **Test accuracy:** tỉ lệ đoán đúng trên tập chưa thấy, thước đo công bằng duy nhất.
+- **Test accuracy:** tỉ lệ đoán đúng trên tập chưa thấy, ==thước đo công bằng duy nhất==.
 - **Confusion matrix:** bảng nhãn đúng × nhãn đoán. Đường chéo là đoán đúng, ô ngoài đường chéo cho biết model nhầm theo kiểu nào (MNIST hay nhầm 4↔9, 5↔3).
 - **Softmax:** biến 10 điểm số thô thành phân phối xác suất (cộng lại bằng 1).
 
@@ -568,7 +568,7 @@ flowchart LR
     F --> G["Model"]
 ```
 
-Hiện tượng model giỏi trên tập test nhưng kém trên dữ liệu thật khác phân phối gọi là **domain shift**, một trong những vấn đề lớn nhất khi đem ML ra thực tế.
+Hiện tượng model giỏi trên tập test nhưng kém trên dữ liệu thật khác phân phối gọi là **domain shift**, ==một trong những vấn đề lớn nhất khi đem ML ra thực tế==.
 
 > [!WARNING]
 > Lỗi số một khi test ảnh tự vẽ: quên **đảo màu** (nền trắng, nét đen). Model nhìn thấy "nền sáng" và đoán bừa. Hãy `imshow` ảnh sau tiền xử lý để chắc chắn nó trông giống ảnh MNIST.
@@ -638,7 +638,7 @@ Tự kiểm tra: nếu giải thích được ngắn gọn bằng lời của m�
 | "Nhiều tầng hơn luôn tốt hơn" | Với MNIST, mạng 2 tầng conv đã ~99%. Thêm tầng chỉ tốn thời gian, có khi còn overfit |
 | "Softmax 99% nghĩa là model chắc chắn đúng" | Model có thể tự tin sai, nhất là với ảnh lạ khác hẳn dữ liệu train (domain shift) |
 | "Model hiểu chữ số như con người" | Nó chỉ khớp mẫu thống kê. Ảnh toàn nhiễu vẫn bị ép phải chọn một trong 10 số |
-| "Lỗi là do model" | Phần lớn lỗi nằm ở dữ liệu và tiền xử lý |
+| "Lỗi là do model" | ==Phần lớn lỗi nằm ở dữ liệu và tiền xử lý== |
 
 ### Mẹo và thủ thuật
 
@@ -703,7 +703,7 @@ Khi không đọc nổi kernel, người ta "nhìn" bên trong mạng bằng:
 
 ### MNIST đã "giải xong"
 
-MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, nên chênh lệch 99,0% và 99,3% không còn nhiều ý nghĩa thực tế. Giá trị của nó là **học quy trình**, không phải thi điểm. Khi muốn thử thách thật, chuyển sang Fashion-MNIST (quần áo) hoặc CIFAR-10 (ảnh màu): cùng quy trình nhưng khó hơn nhiều.
+MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, nên chênh lệch 99,0% và 99,3% không còn nhiều ý nghĩa thực tế. Giá trị của nó là **học quy trình**, ==không phải thi điểm==. Khi muốn thử thách thật, chuyển sang Fashion-MNIST (quần áo) hoặc CIFAR-10 (ảnh màu): cùng quy trình nhưng khó hơn nhiều.
 
 > [!WARNING]
 > Đừng tune hyperparameter dựa trên điểm test rồi báo cáo chính điểm đó: bạn đang "nhìn trộm" đáp án. Cách đúng là tách thêm tập validation để tune, test chỉ dùng chấm một lần cuối.

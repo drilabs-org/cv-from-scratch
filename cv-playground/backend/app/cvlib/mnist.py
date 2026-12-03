@@ -36,7 +36,7 @@ class DigitCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
-def preprocess(img, invert="auto", pad=20):
+def preprocess(img, invert="auto", pad=20, pipe=None):
     """BGR ndarray -> 28x28 uint8 matching MNIST (white digit on black).
 
     The model only knows white-strokes-on-black, so a photo of ink on paper
@@ -45,8 +45,16 @@ def preprocess(img, invert="auto", pad=20):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     _, binary = cv2.threshold(gray, 0, 255,
                               cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    if invert == "always" or (invert == "auto" and (binary > 0).mean() > 0.5):
+    if pipe is not None:
+        pipe.add("Grayscale", gray)
+        pipe.add("Otsu INV", binary)
+    inverted = invert == "always" or (
+        invert == "auto" and bool((binary > 0).mean() > 0.5)
+    )
+    if inverted:
         binary = cv2.bitwise_not(binary)
+    if pipe is not None:
+        pipe.add("Polarity fix", binary, invert=invert, applied=inverted)
     coords = cv2.findNonZero(binary)
     if coords is None:                       # blank input: degrade, don't crash
         return cv2.resize(binary, (28, 28))
@@ -56,7 +64,12 @@ def preprocess(img, invert="auto", pad=20):
     canvas = np.zeros((side, side), np.uint8)
     canvas[(side - h) // 2:(side - h) // 2 + h,
            (side - w) // 2:(side - w) // 2 + w] = digit
-    return cv2.resize(canvas, (28, 28))
+    img28 = cv2.resize(canvas, (28, 28))
+    if pipe is not None:
+        pipe.add("Crop digit", digit)
+        pipe.add("Pad square", canvas, pad=pad)
+        pipe.add("Resize", img28, size="28x28")
+    return img28
 
 
 def load_model(weights_path):
