@@ -84,6 +84,118 @@ Ba khái niệm hay nhầm:
 - **Epoch:** duyệt hết 60.000 ảnh một lần = 938 iterations.
 - **Batch:** nhóm ảnh xử lý cùng lúc. Batch 1 thì nhiễu, batch cả dataset thì chậm và tốn RAM; 64 là điểm cân bằng kinh điển.
 
+## Mổ xẻ từng dòng trong train loop
+
+Phiên bản đầy đủ trong `practices/00-practice/02-mnist/04-train.py` thêm vài dòng "kế toán" để in log. Đọc chậm từng cụm, kèm công thức toán tương ứng (phần chứng minh sâu xem [Lý thuyết](./01-ly-thuyet)):
+
+```python
+for images, labels in train_loader:
+    images, labels = images.to(device), labels.to(device)
+
+    outputs = model(images)                           # forward
+    loss = criterion(outputs, labels)                 # đo mức sai
+    optimizer.zero_grad()                             # xóa gradient cũ
+    loss.backward()                                   # tính gradient
+    optimizer.step()                                  # cập nhật weights
+
+    running_loss += loss.item() * images.size(0)
+    correct += (outputs.argmax(1) == labels).sum().item()
+    total += labels.size(0)
+```
+
+### `for images, labels in train_loader` và `.to(device)`
+
+`DataLoader` là một iterator: mỗi vòng lặp trả về **một batch**, không phải một ảnh:
+
+- `images`: tensor float32, shape `[64, 1, 28, 28]` = (batch, kênh, cao, rộng), pixel đã normalize về quanh 0.
+- `labels`: tensor int64, shape `[64]`, mỗi phần tử là số 0-9.
+
+`shuffle=True` xáo trộn thứ tự ảnh mỗi epoch để model không học thuộc trình tự. `.to(device)` copy tensor sang bộ nhớ nơi model đang ở: ==model và data phải cùng device==, lệch nhau là lỗi `Expected all tensors to be on the same device` ngay.
+
+Về mặt toán, một batch là ma trận $X \in \mathbb{R}^{64 \times 784}$ (mỗi dòng một ảnh duỗi phẳng) đi cùng vector nhãn $\mathbf{y} \in \{0,\dots,9\}^{64}$. Mọi phép tính sau đó áp dụng song song trên 64 dòng. Đây chính là lý do GPU nhanh: nó tính 64 ảnh cùng lúc thay vì tuần tự.
+
+### `outputs = model(images)`: forward
+
+Một dòng code nhưng bên trong là cả chuỗi phép nhân ma trận:
+
+$$X \xrightarrow{\text{features}} \underbrace{\text{conv} \to \text{ReLU} \to \text{pool} \to \text{conv} \to \text{ReLU} \to \text{pool}}_{[64,\,1,\,28,\,28] \;\to\; [64,\,64,\,5,\,5]} \xrightarrow{\text{flatten}} [64, 1600] \xrightarrow{\text{classifier}} \underbrace{W_2\,\mathrm{ReLU}(W_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2}_{[64,\,10]}$$
+
+Kết quả `outputs` có shape `[64, 10]`: mỗi dòng là 10 **logit** $z_0, \dots, z_9$, điểm số thô cho từng chữ số. Logit ==không phải xác suất==: có thể âm, có thể lớn hơn 1, tổng không bằng 1. Ví dụ `outputs[0] = [0.3, -1.2, 5.7, ...]`: model nghiêng về số 2 vì logit 5.7 lớn nhất, nhưng chưa có nghĩa "chắc chắn".
+
+Đừng nhầm lẫn: `model(images)` không gọi hàm tên `forward` một cách tường minh, nhưng `nn.Module.__call__` bên trong chính là gọi `self.forward(x)` của `DigitCNN`, kèm theo các hook của framework. Viết `model.forward(images)` cũng chạy, nhưng bỏ qua hook nên không ai làm vậy.
+
+### `loss = criterion(outputs, labels)`: đo mức sai
+
+`criterion = nn.CrossEntropyLoss()` gói hai phép toán trong một: **softmax** ép logit thành xác suất, rồi **NLL** lấy $-\log$ xác suất tại nhãn đúng. Với ảnh thứ $i$ có nhãn đúng $y_i$:
+
+$$\mathcal{L}_i = -\log \underbrace{\frac{e^{z_{y_i}}}{\sum_{j=0}^{9} e^{z_j}}}_{\text{softmax: } p_{y_i}} = -z_{y_i} + \log \sum_{j=0}^{9} e^{z_j}$$
+
+Giá trị trả về là **trung bình trên cả batch**:
+
+$$L_{\text{batch}} = \frac{1}{N}\sum_{i=1}^{N} \mathcal{L}_i$$
+
+Đây là một tensor **scalar** duy nhất, vd `tensor(2.3125, grad_fn=<NllLossBackward>)`. Trường `grad_fn` ghi lại phép toán cuối cùng sinh ra nó, chính là điểm bắt đầu để `backward()` lần ngược đồ thị tính toán.
+
+> [!NOTE]
+> Loss lúc model còn random thường quanh $\ln 10 \approx 2.30$, tức $p_y \approx 1/10$: đúng mức "đoán mò trong 10 chữ số". Nếu epoch 1 mở đầu thấy loss 2.3x thì mọi thứ đang bình thường, không phải bug.
+
+Muốn đào sâu từng lớp của hai dòng này (logit, softmax, $-\log$, NLL, loss vs accuracy), xem [Loss deep dive](./05-loss-deep-dive).
+
+### `optimizer.zero_grad()`: xóa gradient cũ
+
+PyTorch **cộng dồn** gradient vào `param.grad` mỗi lần gọi `backward()`:
+
+$$\texttt{param.grad} \;\leftarrow\; \texttt{param.grad} + \nabla_\theta L_{\text{batch}}$$
+
+Đây là feature có chủ đích (cho phép "gradient accumulation": train batch ảo lớn hơn RAM cho phép bằng cách backward nhiều mini-batch trước khi step một lần), nhưng trong loop thường ta muốn gradient của ==chỉ batch hiện tại==. Quên `zero_grad()` nghĩa là batch sau cập nhật theo tổng gradient của tất cả batch trước: weights bị kéo theo hướng sai và loss gần như không giảm đúng cách.
+
+### `loss.backward()`: lan truyền ngược
+
+Từ scalar $L$, autograd lần ngược đồ thị tính toán và áp dụng **quy tắc chuỗi** ở mỗi nút:
+
+$$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial y}\cdot \frac{\partial y}{\partial w}$$
+
+Ví dụ với tầng Linear $\mathbf{y} = W\mathbf{x} + \mathbf{b}$, nếu autograd đã tính được $\mathbf{g} = \partial L / \partial \mathbf{y}$ (gradient truyền về từ phía sau) thì:
+
+$$\frac{\partial L}{\partial W} = \mathbf{g}\,\mathbf{x}^{\top}, \qquad \frac{\partial L}{\partial \mathbf{b}} = \mathbf{g}, \qquad \frac{\partial L}{\partial \mathbf{x}} = W^{\top}\mathbf{g} \;\;(\text{truyền tiếp về tầng trước})$$
+
+Sau dòng này, mọi tham số đều có `.grad` cùng shape với chính nó: `model.features[0].weight` là `[32, 1, 3, 3]` thì `.grad` cũng `[32, 1, 3, 3]`. Mỗi phần tử $g_{ij} = \partial L / \partial w_{ij}$ trả lời câu hỏi: "tăng weight này lên một chút thì loss tăng hay giảm, mạnh cỡ nào".
+
+### `optimizer.step()`: cập nhật weights
+
+Bản chất của mọi optimizer là đi ==ngược hướng gradient== (vì gradient chỉ hướng loss *tăng*). Với SGD thuần túy:
+
+$$\theta \leftarrow \theta - \eta \, g_t$$
+
+Code dùng `Adam` nên thực tế phức tạp hơn: nó duy trì hai trung bình động của gradient, số mũ $m_t$ (trung bình gradient, đóng vai "momentum") và $v_t$ (trung bình gradient bình phương, đo độ nhiễu), hiệu chỉnh bias rồi cập nhật:
+
+$$m_t = \beta_1 m_{t-1} + (1-\beta_1)\,g_t, \qquad v_t = \beta_2 v_{t-1} + (1-\beta_2)\,g_t^2$$
+
+$$\hat{m}_t = \frac{m_t}{1-\beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1-\beta_2^t}, \qquad \theta \leftarrow \theta - \eta\,\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
+Mặc định $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$. Ý tưởng: tham số nào gradient nhỏ và ổn định được bước dài, tham số nào gradient nhảy loạn bị chia cho $\sqrt{\hat v_t}$ lớn nên bước ngắn lại. Mỗi tham số có "learning rate riêng", nên Adam ít nhạy với `lr` hơn SGD.
+
+### Ba dòng kế toán: `running_loss`, `correct`, `total`
+
+```python
+running_loss += loss.item() * images.size(0)
+correct += (outputs.argmax(1) == labels).sum().item()
+total += labels.size(0)
+```
+
+Ba dòng này ==không tham gia vào việc học==, chỉ tích lũy số liệu để in log cuối epoch:
+
+- **`running_loss`:** `loss.item()` lấy giá trị Python từ tensor scalar (và cắt khỏi đồ thị autograd). Vì `loss` là trung bình batch, phải nhân lại batch size để khôi phục tổng: $L_{\text{epoch}} = \frac{1}{N_{\text{total}}}\sum_{\text{batch}} N_{\text{batch}} \cdot \bar{L}_{\text{batch}}$. Nhân bằng `images.size(0)` chứ không hardcode 64 vì **batch cuối chỉ có 32 ảnh** ($60000 = 937 \times 64 + 32$).
+- **`correct`:** `outputs.argmax(1)` lấy index logit lớn nhất trên chiều 10 class, ra tensor `[64]` kiểu `[2, 7, 0, ...]`. Đây chính là $\hat{y} = \arg\max_j z_j$: không cần softmax vì $e^z$ đồng biến, argmax của logit và argmax của xác suất là một. So sánh `== labels` ra tensor bool `[True, False, ...]`, `.sum()` đếm số `True` (bool cộng như 0/1), `.item()` trả về int Python.
+- **`total`:** cộng dồn số ảnh thực tế đã qua, đến cuối epoch đúng bằng 60.000.
+
+Hai dòng sau vòng for batch khép lại:
+
+$$\texttt{epoch\_loss} = \frac{\texttt{running\_loss}}{\texttt{total}} = \frac{1}{N}\sum_{i=1}^{N}\mathcal{L}_i, \qquad \texttt{epoch\_acc} = \frac{\texttt{correct}}{\texttt{total}} = \frac{1}{N}\sum_{i=1}^{N} \mathbb{1}\left[\hat{y}_i = y_i\right]$$
+
+> [!TIP]
+> `epoch_loss` là trung bình loss **theo ảnh**, còn `epoch_acc` là tỉ lệ đoán đúng. Hai chỉ số đo hai thứ khác nhau: loss phạt nặng khi "tự tin sai" nên vẫn có thể giảm dù accuracy ngang nhau, và ngược lại accuracy cao không đảm bảo loss thấp.
+
 ## Dữ liệu lấy từ đâu
 
 Với MNIST thì nhàn: `datasets.MNIST(root, download=True)` tự tải về, bung 4 file `.gz` (ảnh + nhãn của train và test, bảng tên file xem [Thực hành](./02-thuc-hanh)) vào `data/MNIST/raw`, tổng ~11 MB nén. Lần đầu chạy cần mạng, từ lần sau đọc file local, offline thoải mái.

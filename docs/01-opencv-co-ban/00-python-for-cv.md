@@ -294,6 +294,24 @@ kept = [(c, a) for c, a in measured if a > 500]
 
 Vì ảnh là `ndarray`, vài hiểu biết NumPy quyết định code đúng hay ==sai âm thầm==.
 
+**Thuộc tính mảng.** `.shape` trả về kích thước từng chiều - và quy ước tên này dùng chung cho nhiều thư viện mảng nên học một lần dùng được ở nhiều nơi:
+
+| Object | `.shape` trả về | Thuộc thư viện |
+|--------|-----------------|----------------|
+| `np.ndarray` | tuple `(H, W, C)` | NumPy |
+| `torch.Tensor` | `torch.Size` (subclass của tuple) | PyTorch |
+| `pd.DataFrame` | tuple `(rows, cols)` | pandas |
+
+```python
+img.shape                    # (400, 400, 3) - kích thước từng chiều
+img.ndim                     # 3 - số chiều
+img.dtype                    # uint8 - kiểu phần tử
+img.size                     # 480000 - tổng số phần tử
+img.shape == (400, 400, 3)   # True - so sánh được với tuple
+```
+
+Một điểm hay vấp khi sang Project 2: `.shape` chỉ có trên mảng/tensor, ==không có trên kiểu Python thường==. `train_set[0]` trả về `(ảnh tensor, nhãn int)` nên `img.shape` được nhưng `label.shape` ném `AttributeError`. Chỉ khi `DataLoader` gom batch, các nhãn `int` được xếp chồng thành tensor `[64]` thì `labels.shape` mới tồn tại. Cùng một tên thuộc tính, nhưng phải chắc object thật sự là mảng.
+
 **Kiểu dữ liệu.** Ảnh là `uint8` (0-255). Cộng trực tiếp sẽ **tràn số vòng quanh**, không bão hoà:
 
 ```python
@@ -413,6 +431,97 @@ Metadata `params` tự sinh form: `type` là `int`/`float`/`select`, `min`/`max`
 > [!TIP]
 > Thiết kế tham số giống hệt argparse: đặt `default` hợp lý, dùng `min`/`max`/`options` để chặn giá trị sai ngay từ UI thay vì xử lý trong hàm. Khác ở chỗ `coerce_params` của registry ép kiểu và báo lỗi 422 giúp bạn, không phải tự `type=` như argparse.
 
+## 9. iter/next: cơ chế nằm dưới vòng for
+
+Kỹ năng này không nằm trong `imgtool.py`, nhưng sang Project 2 bạn sẽ gặp ngay dòng `images, labels = next(iter(train_loader))`. `iter` và `next` là hai hàm builtin của Python, làm việc với **iterator protocol** - thứ nằm bên dưới mọi vòng `for`:
+
+```python
+it = iter(x)   # gọi x.__iter__()   -> trả về một iterator
+v = next(it)   # gọi it.__next__()  -> lấy phần tử tiếp theo
+```
+
+Vòng `for` thực chất chỉ là `iter` + `next` lặp lại cho đến khi hết phần tử (bắt exception `StopIteration`). Hai cách viết này tương đương:
+
+```python
+for item in x:
+    ...
+
+it = iter(x)
+while True:
+    try:
+        item = next(it)
+    except StopIteration:
+        break
+    ...
+```
+
+Áp vào `DataLoader`: `iter(loader)` tạo một iterator mới duyệt qua dataset (với `shuffle=True` thứ tự được xáo lại mỗi lần tạo), `next(...)` lấy đúng **một batch**:
+
+```python
+it = iter(train_loader)
+images, labels = next(it)   # batch 1: images shape [64, 1, 28, 28]
+images, labels = next(it)   # batch 2
+# ... gọi đến hết 938 batch (60000/64) thì ném StopIteration
+```
+
+`next(iter(loader))` là idiom để "lôi một batch ra inspect" mà không duyệt hết dataset - tương đương `for ... : break` nhưng gọn hơn. Còn trong training loop thật vẫn dùng `for images, labels in train_loader`, vì lúc đó muốn duyệt hết.
+
+> [!TIP]
+> `next` nhận thêm tham số mặc định để tránh `StopIteration`: `next(it, None)` trả `None` khi iterator cạn thay vì ném lỗi. Tiện khi đọc một iterator mà không biết trước độ dài.
+
+> [!WARNING]
+> Iterator là "dùng một lần": `next` đến hết thì iterator đó cạn, muốn duyệt lại phải `iter(...)` lần nữa. Đây là lý do mỗi epoch mở một vòng `for` mới trên cùng `train_loader` - nó âm thầm gọi `iter()` và có thứ tự shuffle mới. Khác với list: duyệt `for` trên list bao nhiêu lần cũng được vì `iter(list)` trả iterator mới mỗi lần.
+
+## 10. List và tuple
+
+Cả hai đều là **dãy có thứ tự** (sequence): indexing, slicing, duyệt `for`, `len()`, `in` đều giống nhau. Khác biệt cốt lõi chỉ một: ==list mutable, tuple immutable== - tuple không sửa được sau khi tạo.
+
+| Toán tử / phép | `list` | `tuple` |
+|----------------|--------|---------|
+| `x[i]`, `x[a:b]` (indexing, slicing) | có | có |
+| `for`, `in`, `len()`, `min()`, `max()`, `sum()` | có | có |
+| `+` (nối), `*` (lặp) | có | có - đều tạo object mới |
+| `==`, `<`, `sorted()`, `reversed()` | có | có |
+| `x[i] = v`, `del x[i]` | có | **không** |
+| `append`, `extend`, `insert`, `remove`, `pop`, `sort`, `reverse` | có | không |
+| `count`, `index` | có | có |
+| Làm key dict, phần tử của set | không (unhashable) | có |
+
+```python
+t = (3, 1, 2)
+t[0] = 9          # TypeError: 'tuple' object does not support item assignment
+sorted(t)         # [1, 2, 3] - sorted() tra ve LIST, khong phai tuple
+t + (4,)          # (3, 1, 2, 4) - tuple moi, t khong doi
+```
+
+Vì sao tuple tồn tại khi list "làm được hết":
+
+- **Ngữ nghĩa:** tuple = record cố định như `(x, y, w, h)`; list = tập hợp có thể lớn dần. `contours` là list vì số lượng contour không biết trước, còn `(x, y)` là một điểm duy nhất.
+- **Hashable:** tuple làm được key dict và phần tử set, list thì `TypeError: unhashable type`.
+- **Hàm trả nhiều giá trị thực chất trả một tuple:** `return x, y` là `return (x, y)`. Đây là nền tảng của mọi unpacking ở mục 3 (`x, y, w, h = cv2.boundingRect(c)`).
+- **Nhiều API OpenCV nhận tuple:** `cv2.resize(img, (280, 280))`, `cv2.GaussianBlur(img, (5, 5), 0)`, `cv2.rectangle(img, (x, y), (x+w, y+h), color, 2)`. Truyền list `[5, 5]` cũng chạy được, nhưng convention là tuple vì đó là "bộ tham số cố định", không phải danh sách.
+- **`img.shape` là tuple:** `(H, W, C)` - và `torch.Size` trong PyTorch chỉ là subclass của tuple nên indexing/so sánh dùng y hệt.
+
+Ba bẫy thường gặp:
+
+```python
+t = (5)       # int 5, KHONG phai tuple - thieu dau phay
+t = (5,)      # tuple 1 phan tu
+t = 5,        # cung la tuple - dau phay moi tao tuple, khong phai ngoac
+```
+
+```python
+t = (1, 2)
+t += (3,)     # trông như sửa tại chỗ nhưng t trỏ sang tuple MỚI (id khác)
+```
+
+```python
+t = ([1, 2], 3)
+t[0].append(4)   # chạy được! -> ([1, 2, 4], 3)
+```
+
+"Immutable" của tuple chỉ khóa **tham chiếu phần tử** (cấm `t[0] = ...`), không đóng băng object bên trong. Nhét list vào tuple thì list đó vẫn sửa được - và cũng khiến tuple mất khả năng hash. Chuyển đổi qua lại: `list(t)` và `tuple(l)`.
+
 ## Bẫy tổng hợp
 
 | Bẫy | Triệu chứng | Cách tránh |
@@ -425,6 +534,8 @@ Metadata `params` tự sinh form: `type` là `int`/`float`/`select`, `min`/`max`
 | Quên `type=` trong argparse | Tính toán ra chuỗi, sai âm thầm | Luôn khai báo `type` |
 | Trộn BGR/RGB | Màu da và bầu trời đảo | `cv2.cvtColor` trước khi hiển thị |
 | Tham số mặc định mutable | `def f(kernel=np.ones((3, 3)))` dùng chung giữa các lần gọi | `None` rồi tạo bên trong hàm |
+| `next` trên iterator đã cạn | `StopIteration` hoặc duyệt lần 2 ra rỗng | `iter(...)` tạo iterator mới |
+| `t = (5)` thiếu dấu phẩy | `t` là `int` chứ không phải tuple | `(5,)` - dấu phẩy mới tạo tuple |
 
 ## Bài tập nhanh
 

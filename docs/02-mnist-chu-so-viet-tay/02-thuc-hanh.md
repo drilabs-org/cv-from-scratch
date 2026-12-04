@@ -118,6 +118,23 @@ Vì sao hai loader khác nhau:
 | train | 64 | `True` | Trộn thứ tự mỗi epoch để model không học theo thứ tự ảnh |
 | test | 1000 | `False` | Chỉ chấm điểm, không có gradient nên batch lớn cho nhanh; thứ tự không quan trọng |
 
+`train_set` và `train_loader` là hai tầng khác nhau, đừng nhầm:
+
+```text
+train_set    (Dataset)    ->  "kho chứa" 60.000 cặp (ảnh, nhãn)
+train_loader (DataLoader) ->  "xe đẩy" lấy data ra từng batch 64 ảnh
+```
+
+| | `train_set` | `train_loader` |
+| --- | --- | --- |
+| Là gì | Toàn bộ dataset, truy cập theo index | Wrapper quanh dataset, phát ra từng batch |
+| Lấy 1 mẫu | `train_set[0]` → `(ảnh, nhãn)` | không index được, phải `next(iter(...))` |
+| Lấy nhiều mẫu | `train_set[i]` từng cái một | `for` → mỗi vòng ra `(64 ảnh, 64 nhãn)` |
+| Áp transform | có, mỗi lần `__getitem__` | gián tiếp (nó gọi dataset bên dưới) |
+| Shuffle, batch | không | có: `batch_size`, `shuffle` |
+
+DataLoader không chứa data: mỗi lần duyệt nó gọi `train_set[i]` bên dưới rồi xếp kết quả thành tensor batch. Nên `train_set` dùng để inspect từng ảnh lẻ, còn train luôn đi qua `train_loader` vì model cần input 4 chiều `[N, C, H, W]`.
+
 > [!NOTE]
 > `0.1307` và `0.3081` là mean và std đã được thống kê sẵn trên toàn bộ 60.000 ảnh train của MNIST, không phải số tự chọn. Chúng nằm trong tuple 1 phần tử vì `Normalize` nhận mean/std theo từng kênh màu: ảnh xám có 1 kênh, ảnh màu RGB sẽ là tuple 3 phần tử.
 

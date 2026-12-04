@@ -119,7 +119,7 @@ Pipeline đếm vật thể: {{c1::grayscale}} → {{c2::GaussianBlur}} → thre
 ```
 
 ```cloze
-Ảnh OpenCV là `ndarray` có shape {{c1::(H, W, 3)}}, dtype {{c2::uint8}}, thứ tự kênh {{c3::BGR}}, và truy cập pixel bằng `img[{{c4::y}}, {{c5::x}}]`.
+Ảnh OpenCV là `ndarray` có shape {{c1::(H, W, 3)}}, dtype {{c2::uint8}}, thứ tự kênh {{c3::BGR}}, và truy cập pixel bằng img[{{c4::y}}, {{c5::x}}].
 ```
 
 ```cloze
@@ -130,14 +130,14 @@ Kernel của `GaussianBlur` và `medianBlur` phải là số {{c1::lẻ}}. Nhi�
 
 Cùng một mục tiêu nhưng tình huống khác nhau thì cách làm khác nhau. Chuyển tab để so sánh.
 
-```tabs
+````tabs
 [
   {"label": "Threshold", "content": "| Tình huống | Chọn |\n| --- | --- |\n| Ánh sáng kiểm soát được (băng chuyền, phòng lab) | Ngưỡng cố định |\n| Ảnh bình thường, muốn một dòng là xong | **Otsu** (thử trước) |\n| Bóng đổ, giấy chụp nghiêng | `adaptiveThreshold` |\n\n```python\n_, binary = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\n```"},
   {"label": "Làm mờ", "content": "- **`GaussianBlur`**: khử nhiễu hạt, mặc định cho tiền xử lý.\n- **`medianBlur`**: nhiễu muối tiêu (chấm trắng đen rời rạc), giữ biên tốt hơn.\n- **`filter2D`**: khi cần kernel tự chọn (làm nét, phát hiện biên).\n\n```python\nblur = cv2.GaussianBlur(gray, (5, 5), 0)\n```"},
   {"label": "Lọc màu đỏ", "content": "```python\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\nm1 = cv2.inRange(hsv, (0, 100, 100), (10, 255, 255))\nm2 = cv2.inRange(hsv, (170, 100, 100), (179, 255, 255))\nmask = cv2.bitwise_or(m1, m2)\n```\n\nĐỏ cần hai khoảng Hue vì nó nằm ở hai đầu thang."},
   {"label": "Contour", "content": "- `RETR_EXTERNAL`: chỉ contour ngoài cùng, đủ cho bài **đếm vật**.\n- `RETR_TREE`: giữ cả contour lồng nhau kèm `hierarchy`.\n\n```python\ncontours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\nobjs = [c for c in contours if cv2.contourArea(c) > min_area]\n```"}
 ]
-```
+````
 
 ## Gỡ lỗi theo từng bước
 
@@ -245,69 +245,79 @@ Khi pipeline cho kết quả sai, đi từ đầu đến cuối theo thứ tự 
 <summary>Vì sao slicing `img[30:150, 30:150]` được coi là "nguy hiểm"?</summary>
 
 Vì slicing cơ bản của NumPy trả về **view** chia sẻ bộ nhớ với ảnh gốc, không phải bản sao. Ghi vào vùng cắt (ví dụ `roi[:] = 0`) là sửa trực tiếp ảnh gốc. Kiểm tra bằng `roi.base is img`, và `.copy()` khi hàm của bạn có ý định sửa tại chỗ.
+
 </details>
 
 <details>
 <summary>Vì sao `img + 100` sai mà `cv2.add(img, 100)` đúng?</summary>
 
 `uint8` chỉ chứa 0-255 và phép cộng NumPy tràn kiểu vòng (modulo 256): 200 + 100 thành 44, tạo đốm đen trên vùng sáng. `cv2.add` bão hoà ở 255. Cách thủ công: ép `int16`, cộng, `np.clip(0, 255)` rồi ép lại `uint8`.
+
 </details>
 
 <details>
 <summary>`shape` là `(H, W, C)` vậy vì sao `cv2.resize` lại nhận `(width, height)`?</summary>
 
 Đây là hai quy ước khác nhau tồn tại song song trong OpenCV: indexing mảng đi theo `(hàng, cột)` = `(y, x)`, còn nhiều API đồ hoạ (`resize`, `rectangle`, `boundingRect`) đi theo toạ độ `(x, y)` = `(width, height)`. Không có quy tắc suy luận, ==phải đọc tài liệu từng hàm==.
+
 </details>
 
 <details>
 <summary>Vì sao OpenCV lại dùng BGR thay vì RGB như mọi người?</summary>
 
 Lý do lịch sử: OpenCV ra đời tại Intel khoảng 1999, khi camera và định dạng BMP của Windows đều lưu pixel theo thứ tự B-G-R, nên OpenCV chọn theo phần cứng và giữ đến nay vì tương thích ngược. Điểm nó thật sự quan trọng là ranh giới thư viện: đưa ảnh BGR cho matplotlib hoặc pretrained model (vốn train trên RGB) sẽ bị đảo màu, cần `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)`.
+
 </details>
 
 <details>
 <summary>Khi nào chọn Otsu, adaptive hay ngưỡng cố định?</summary>
 
 Thứ tự thử tiết kiệm nhất: Otsu trước vì một dòng là xong, không cần chọn số. Chuyển sang adaptive khi ảnh có vùng sáng tối chênh lệch rõ (bóng đổ, giấy chụp nghiêng). Ngưỡng cố định chỉ hợp lý khi kiểm soát được ánh sáng đầu vào (băng chuyền, phòng lab).
+
 </details>
 
 <details>
 <summary>Vì sao phải blur trước khi Canny hoặc threshold?</summary>
 
 Nhiễu hạt cũng là chỗ độ sáng đổi đột ngột, nên Canny sẽ nhận nhiễu là biên, threshold sẽ tạo chấm rác, và `findContours` trả về hàng nghìn contour vô nghĩa. Một lớp `GaussianBlur` mỏng loại bỏ phần lớn nhiễu hạt trước khi phân tích. Bỏ bước này không phải "cho đẹp" mà là ==làm pipeline gãy==.
+
 </details>
 
 <details>
 <summary>`RETR_EXTERNAL` và `RETR_TREE` khác nhau thế nào?</summary>
 
 `RETR_EXTERNAL` chỉ lấy contour ngoài cùng, đủ cho bài đếm vật và nhanh hơn. `RETR_TREE`/`RETR_LIST` giữ cả contour lồng nhau (vật có lỗ, hình trong hình) kèm quan hệ cha-con trong `hierarchy`. Chọn sai mode là nguyên nhân phổ biến khiến số contour "nhiều hơn những gì mắt thấy".
+
 </details>
 
 <details>
 <summary>`min_area = 500` có phải con số chuẩn dùng cho mọi ảnh không?</summary>
 
 Không, nó phụ thuộc độ phân giải ảnh: trên ảnh 4000px thì 500 là hạt nhiễu, trên ảnh 200px thì 500 có thể là cả vật thể. Cách bền hơn là đặt theo tỉ lệ diện tích ảnh, ví dụ `0.001 * img.shape[0] * img.shape[1]`. Quy tắc chung của chương này: ==tham số là công cụ, không phải hằng số==.
+
 </details>
 
 <details>
 <summary>Vì sao nên dùng `python -m pip` thay vì `pip` trực tiếp?</summary>
 
 `python -m pip` đảm bảo pip chạy đúng interpreter đang active, tức đúng venv của project. Gọi `pip` trần có thể trỏ vào pip của Python khác trên máy, cài package vào sai môi trường rồi báo `ModuleNotFoundError` dù "đã cài rồi".
+
 </details>
 
 <details>
 <summary>Task handler nhận `params` từ đâu và trả về cái gì?</summary>
 
 `params` là dict giá trị người dùng chỉnh trên UI, đã được validate theo metadata `params=[...]` trong `@register_task` (đọc bằng `params.get("ten", mac_dinh)`). Handler trả `(ảnh, data)`: ảnh `ndarray` để hiển thị (hoặc `None`), `data` là dict phẳng như `{"count": 5}` render thành badge. Logic thật nằm trong `cvlib/`, task chỉ là wrapper mỏng.
+
 </details>
 
 ## Tự đánh giá mức độ nắm vững
 
-| Kết quả của bạn | Đánh giá | Việc cần làm |
-| --- | --- | --- |
-| Checklist đủ tick + quiz 9-10/10 | Nắm vững | Sang [Project 2](../02-mnist-chu-so-viet-tay/01-ly-thuyet) |
-| Quiz 8/10 hoặc 1-2 mục checklist mơ hồ | Gần đủ | Đọc lại đúng mục trong [Lý thuyết](./01-ly-thuyet) rồi làm lại quiz |
-| Quiz dưới 8/10 | Chưa đủ | Làm lại [Thực hành](./02-thuc-hanh), chú ý bảng triệu chứng - chẩn đoán ở trên |
+| Kết quả của bạn                        | Đánh giá | Việc cần làm                                                                   |
+| -------------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| Checklist đủ tick + quiz 9-10/10       | Nắm vững | Sang [Project 2](../02-mnist-chu-so-viet-tay/01-ly-thuyet)                     |
+| Quiz 8/10 hoặc 1-2 mục checklist mơ hồ | Gần đủ   | Đọc lại đúng mục trong [Lý thuyết](./01-ly-thuyet) rồi làm lại quiz            |
+| Quiz dưới 8/10                         | Chưa đủ  | Làm lại [Thực hành](./02-thuc-hanh), chú ý bảng triệu chứng - chẩn đoán ở trên |
 
 > [!TIP]
 > Cách ôn hiệu quả nhất của chương này không phải đọc lại mà là **kể lại**: vẽ pipeline đếm vật thể lên giấy và giải thích vì sao từng bước tồn tại. Làm được việc này tức là bạn nắm xương sống của cả chương.

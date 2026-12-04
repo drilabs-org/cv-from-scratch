@@ -127,6 +127,22 @@ Vì sao MNIST được chọn làm bài học đầu tiên:
 
 ## Dữ liệu: train, test, batch, tensor
 
+### Nhãn có sẵn từ trước
+
+MNIST là dataset cho **supervised learning** nên nhãn được gán sẵn bởi tác giả dataset từ những năm 1990, bạn không phải đánh nhãn gì. `download=True` tải về 4 file trong `data/MNIST/raw/`:
+
+| File | Nội dung |
+| --- | --- |
+| `train-images-idx3-ubyte` | 60.000 ảnh, mỗi ảnh 784 byte (28x28 pixel) |
+| `train-labels-idx1-ubyte` | 60.000 nhãn, mỗi nhãn đúng 1 byte chứa số 0-9 |
+| `t10k-images-idx3-ubyte` | 10.000 ảnh test |
+| `t10k-labels-idx1-ubyte` | 10.000 nhãn test |
+
+Ảnh và nhãn nằm **hai file riêng**, ghép với nhau bằng thứ tự index: ảnh thứ `i` trong file ảnh đi với byte thứ `i` trong file nhãn. `datasets.MNIST` chỉ đọc hai file và pair lại, nên `train_set[0]` trả về cặp `(ảnh, 5)`. Toàn bộ nhãn cũng lấy được một lần qua `train_set.targets`, tiện để đếm phân bố lớp bằng `torch.bincount`.
+
+> [!NOTE]
+> Chỉ dataset chuẩn bị sẵn như MNIST mới "đi kèm nhãn" thế này. Với dữ liệu tự thu thập (ví dụ ảnh biển báo giao thông ở Project 3) bạn phải tự gán nhãn, thường bằng cách xếp ảnh vào thư mục theo tên lớp rồi dùng `datasets.ImageFolder`.
+
 ### Train/test split
 
 Model học trên tập **train** (60.000 ảnh) và được chấm điểm trên tập **test** (10.000 ảnh) ==chưa từng thấy==.
@@ -136,7 +152,22 @@ Model học trên tập **train** (60.000 ảnh) và được chấm điểm tr�
 
 **Hai bộ có trùng nhau không?** Không, chúng được chia sẵn thành 2 file riêng biệt ngay từ đầu: 60.000 ảnh train và 10.000 ảnh test là các chữ viết tay khác nhau, thậm chí khác người viết. Cờ `train=True/False` chỉ chọn đọc file nào, không phải tự split từ một file chung. Hai bộ không trùng ảnh nhưng **cùng phân phối** (đều là chữ viết tay Mỹ) nên việc chấm điểm vẫn công bằng.
 
-Thực hành chuyên nghiệp còn tách thêm **validation set** từ train set (ví dụ 50k train + 10k val) để tune hyperparameter, tránh "nhìn trộm" test set. Bài này đơn giản nên 2 bộ là đủ.
+**Validation set thì không có sẵn.** MNIST chỉ phát hành đúng 2 bộ train/test; cần val thì tự cắt từ train:
+
+```python
+from torch.utils.data import random_split
+train_set, val_set = random_split(train_set, [50000, 10000])
+```
+
+Vai trò ba tập:
+
+| Tập | Dùng để | MNIST có sẵn? |
+| --- | --- | --- |
+| train | fit model mỗi epoch | có (60.000) |
+| val | tune learning rate, chọn epoch tốt nhất | không, tự cắt từ train |
+| test | chấm điểm cuối cùng một lần | có (10.000) |
+
+Bài này đơn giản nên 2 bộ là đủ: đánh giá trực tiếp trên test sau mỗi epoch. Chấp nhận được cho mục đích học, nhưng về nguyên tắc là đang "nhìn trộm" test set.
 
 ### Tensor
 
@@ -194,6 +225,10 @@ flowchart LR
 
 > [!NOTE]
 > Chính xác hơn, bước này đưa dữ liệu về **trung bình 0 và độ lệch chuẩn 1**, chưa chắc thành phân phối chuẩn (hình chuông). Phân phối pixel MNIST vẫn có hai đỉnh lớn: nền đen và nét trắng.
+
+Histogram dưới đây đếm toàn bộ pixel của 60.000 ảnh train (trục tung log vì đỉnh cao gấp hàng trăm lần đuôi). Hai đỉnh lớn: nền đen ở một đầu, nét trắng ở đầu kia. Sau normalize, ==hình dạng phân phối giữ nguyên==, chỉ bị dời tâm về 0 và co lại còn độ lệch chuẩn 1:
+
+![Phân phối giá trị pixel của 60.000 ảnh train trước và sau normalize: hai đỉnh lớn (nền đen ở 0 và nét trắng ở 255) giữ nguyên hình dạng, chỉ bị dời tâm về 0 và co về độ lệch chuẩn 1](./img/normalize_distribution.png)
 
 **2. Gradient Descent hội tụ nhanh và ổn định hơn.**
 Khi input cùng thang đo và có tâm ở 0, bề mặt hàm mất mát (loss landscape) cân đối, gần tròn thay vì méo thành hình elip dẹt. Optimizer (Adam, SGD) đi thẳng về điểm cực tiểu thay vì dao động zig-zag, nên cần ít bước hơn.
@@ -277,6 +312,34 @@ CNN là nền tảng của hầu hết hệ thống thị giác máy tính: nh�
 
 Duỗi ảnh 28x28 thành vector 784 số ==phá hủy thông tin không gian==: hai pixel cạnh nhau và hai pixel xa nhau được đối xử như nhau, trong khi nét chữ tạo bởi quan hệ giữa các pixel **gần nhau**. CNN giữ cấu trúc 2 chiều, học mẫu cục bộ (nét cong, góc) rồi ghép dần thành khái niệm lớn.
 
+### CNN khác gì mạng nơ-ron thường (NN)
+
+Khi nói "NN" (neural network) người ta thường chỉ mạng **kết nối đầy đủ** (fully connected, hay MLP): mỗi neuron nối tới **tất cả** input của tầng trước, và input được xem như một vector phẳng. ==CNN không phải thứ đối lập với NN, mà là NN có thêm tầng Convolution và Pooling ở đầu==, thiết kế riêng cho dữ liệu dạng lưới như ảnh.
+
+Một MLP giải MNIST trông như thế này: ảnh 28x28 bị duỗi thành 784 neuron đầu vào, rồi đi qua các tầng kết nối đầy đủ để ra 10 logit:
+
+![MLP cho MNIST: 784 neuron input đã flatten, qua FC(128), ReLU, FC(64), ReLU, FC(10), mỗi neuron nối với mọi neuron tầng sau](./img/mlp.png)
+
+| | NN thuần (MLP / Linear) | CNN |
+| --- | --- | --- |
+| Kết nối | Mỗi neuron nhìn toàn bộ input | Mỗi neuron chỉ nhìn một vùng cục bộ (ví dụ 3x3) |
+| Cấu trúc ảnh | Mất hết khi flatten 28x28 thành 784 | Giữ nguyên chiều 2 chiều qua Conv/Pool |
+| Trọng số | Mỗi cặp neuron có trọng số riêng | Một kernel dùng chung cho mọi vị trí (weight sharing) |
+| Số tham số | Lớn, tăng nhanh theo kích thước ảnh | Nhỏ gọn hơn nhiều nhờ chia sẻ kernel |
+| Chi phí train/infer | Rẻ với ảnh nhỏ nhưng bùng nổ khi ảnh to (ảnh 224x224x3 cho vào tầng đầu 128 neuron đã cần ~19 triệu trọng số) | Cao hơn một chút ở ảnh nhỏ (kernel phải trượt nhiều vị trí) nhưng tăng chậm theo kích thước ảnh, vì thế khả thi với ảnh lớn |
+| Dịch chuyển vị trí | Nhạy: chữ "7" lệch sang phải là input hoàn toàn khác | Bền hơn: kernel dò nét chéo ở đâu cũng nhận ra |
+| Ứng dụng | Dữ liệu bảng, input nhỏ, ít cấu trúc | Ảnh, video, âm thanh |
+
+Hai khác biệt cốt lõi:
+
+- **Kết nối cục bộ thay toàn cục:** MLP ép một neuron "nhìn" cả 784 pixel cùng lúc và tự học từ đầu quan hệ giữa chúng. CNN cho sẵn giả định "pixel gần nhau mới liên quan" nên học đúng mẫu từ ít dữ liệu hơn.
+- **Chia sẻ trọng số thay trọng số riêng:** Ở MLP, phát hiện "nét chéo" ở góc trái và góc phải là hai bộ trọng số khác nhau. Ở CNN, một kernel trượt khắp ảnh nên chỉ cần học mẫu đó **một lần**.
+
+Với ảnh 28x28, một tầng Linear đầu tiên có 128 neuron cần $784 \times 128 = 100.352$ trọng số chỉ để xử lý input thô, còn Conv1 trong project chỉ cần $32 \times 3 \times 3 + 32 = 320$ tham số mà vẫn quét hết ảnh.
+
+> [!NOTE]
+> **Ý chính:** CNN là NN chuyên hóa cho ảnh. Trong kiến trúc phía dưới, phần đầu (Conv + Pool) là "CNN", phần cuối (Linear) chính là "NN thường" đóng vai trò phân loại. Hai loại này không loại trừ nhau mà đi cùng nhau trong một mạng.
+
 ### Kiến trúc dùng trong project
 
 ```mermaid
@@ -295,6 +358,10 @@ flowchart LR
     end
     E --> F
 ```
+
+Sơ đồ 3D của cùng kiến trúc, nhìn theo chiều "từng khối tensor" đi qua các tầng:
+
+![Kiến trúc DigitCNN: ảnh 1x28x28 đi qua Conv, ReLU, Pool, Conv, ReLU, Pool, rồi flatten qua hai tầng FC ra 10 logit](./img/cnn_3d.png)
 
 Một CNN chia làm hai phần:
 
@@ -333,6 +400,31 @@ flowchart LR
 
 > [!NOTE]
 > **Ý chính:** Conv = "tìm mẫu", Pool = "nén lại", Linear = "ra quyết định", ReLU = "bẻ cong để mạng học được quan hệ phức tạp".
+
+#### Một điểm ở mỗi tầng "nhìn thấy" bao nhiêu pixel gốc
+
+Mỗi giá trị trong feature map được tính từ một vùng của ảnh đầu vào gọi là **receptive field** (vùng tiếp nhận). Càng đi sâu, vùng này càng lớn ra:
+
+| Tầng | Một điểm nhìn thấy | Vì sao |
+| --- | --- | --- |
+| ① Ảnh vào | 1x1 pixel | Chính nó |
+| ② Conv1 3x3 | 3x3 pixel | Kernel 3x3 gom 9 pixel lân cận thành 1 số |
+| ③ Pool1 2x2 | 4x4 pixel | Gom 2x2 điểm của Conv1, mỗi điểm đã thấy 3x3 (xếp chồng nhau 1 hàng) nên tổng cộng 4x4 |
+| ④ Conv2 3x3 | 8x8 pixel | Gom 3x3 điểm của Pool1, mỗi điểm cách nhau 2 pixel trên ảnh gốc và đã thấy 4x4, nên trải ra 8x8 |
+| ⑤ Pool2 2x2 | 10x10 pixel | Gom 2x2 điểm của Conv2 (đã thấy 8x8, chồng nhau) nên tổng cộng 10x10 |
+| ⑥ Flatten | 10x10 pixel mỗi số | Chỉ đổi hình dạng, không thay đổi ý nghĩa |
+| ⑦ ⑧ Linear | Toàn bộ 28x28 | Mỗi neuron nối với cả 1600 đặc trưng trải khắp ảnh |
+
+Điểm đáng chú ý: sau Pool2, mỗi ô của feature map 5x5 đã **đại diện cho vùng 10x10 pixel** trên ảnh gốc - lớn gấp 4 lần ô đó. Đó là lý do tầng sau có thể "hiểu" mẫu lớn như vòng cung hay hình khép kín, dù kernel chỉ 3x3: ==kích thước kernel nhỏ nhưng tầm nhìn tích lũy dần theo chiều sâu==.
+
+Công thức tổng quát: nếu tầng trước có receptive field $r$ và bước nhảy tích lũy $j$ (khoảng cách trên ảnh gốc giữa 2 ô liền kề), thì một tầng kernel $k$ có:
+
+$$r_{moi} = r + (k - 1) \times j, \qquad j_{moi} = j \times stride$$
+
+Ví dụ ④ Conv2: $r = 4 + (3-1) \times 2 = 8$, vì sau Pool1 mỗi bước trên feature map tương ứng 2 pixel trên ảnh gốc.
+
+> [!NOTE]
+> **Ý chính:** Tầng đầu mỗi điểm chỉ thấy vài pixel (nét nhỏ), tầng giữa thấy vùng chục pixel (vòng cung, góc), tầng Linear thấy cả ảnh (toàn cục). CNN không cần neuron nào nhìn hết từ đầu vì tầm nhìn tự nới rộng theo chiều sâu.
 
 ### Tầng Conv: trích đặc trưng cục bộ
 
@@ -476,6 +568,33 @@ Tổng cộng khoảng **225 nghìn** tham số, hơn 90% nằm ở tầng Linea
 > [!TIP]
 > **Mẹo debug shape:** khi gặp lỗi `mat1 and mat2 shapes cannot be multiplied`, gần như chắc chắn số đầu vào của `Linear` đầu tiên sai. Cách chắc ăn: in `x.shape` ngay trước Flatten rồi lấy tích các chiều (trừ batch).
 
+### Mở rộng: tích chập 1D và 3D
+
+Chữ "2D" trong `Conv2d` chỉ số chiều mà kernel **trượt** trên đó, không phải số chiều của tensor (tensor vào Conv2d vẫn là 4 chiều: batch x kênh x cao x rộng). Cùng ý tưởng "kernel trượt dò mẫu cục bộ", PyTorch có `Conv1d` và `Conv3d` cho dữ liệu tương ứng.
+
+| | Conv1d | Conv2d | Conv3d |
+| --- | --- | --- | --- |
+| Kernel trượt theo | 1 trục (thời gian, vị trí trong chuỗi) | 2 trục (cao x rộng) | 3 trục (cao x rộng x thời gian/sâu) |
+| Shape input | batch x kênh x dài | batch x kênh x H x W | batch x kênh x D x H x W |
+| Một "điểm" nhìn thấy | Một đoạn chuỗi k bước | Một vùng k x k pixel | Một khối k x k x k voxel |
+| Mẫu nó dò được | Chuỗi sự kiện ngắn theo thời gian | Cạnh, góc, kết cấu trong ảnh | Chuyển động, khối 3D |
+
+Ứng dụng tiêu biểu:
+
+- **Conv1d - dữ liệu chuỗi và thời gian:**
+  - Âm thanh: dò từ khóa ("OK Google"), phân loại tiếng động, nhận dạng giọng trên waveform.
+  - Văn bản: phân loại cảm xúc câu, dò mẫu ký tự (trước thời Transformer, Conv1d là cách chính để xử lý text).
+  - Chuỗi số: ECG để phát hiện nhịp tim bất thường, cảm biến IoT để phát hiện bất thường, giá cổ phiếu.
+  - Sinh học: quét chuỗi DNA/protein để tìm motif.
+- **Conv2d - dữ liệu lưới 2 chiều:** ảnh như trong project này, ngoài ra còn spectrogram của audio (biểu diễn âm thanh thành "ảnh" tần số x thời gian), bản đồ nhiệt, dữ liệu bán dẫn.
+- **Conv3d - dữ liệu khối:**
+  - Video: nhận dạng hành động (đang chạy, đang ngã), trục thứ ba là thời gian nên kernel dò được mẫu chuyển động như "nét chéo đang trôi sang phải".
+  - Y khoa: phân tích khối CT/MRI (mỗi "ảnh" là một lát cắt, xếp chồng thành khối 3D) để dò khối u theo cả chiều sâu.
+  - Khoa học: mô phỏng khí tượng, vật liệu, dữ liệu voxel trong in 3D.
+
+> [!NOTE]
+> **Ý chính:** Conv1d/2d/3d là cùng một phép toán, chỉ khác số chiều kernel trượt. Chọn loại nào phụ thuộc dữ liệu có bao nhiêu trục "liền nhau có ý nghĩa": chuỗi thời gian là 1, ảnh là 2, video và khối quét là 3.
+
 ## Huấn luyện hoạt động thế nào
 
 ```mermaid
@@ -516,10 +635,119 @@ Các thuật ngữ cần nhớ:
 > [!TIP]
 > **Hình dung:** training giống xuống núi trong sương mù. Gradient là độ dốc dưới chân, learning rate là độ dài mỗi bước, loss là độ cao hiện tại.
 
+Ẩn dụ đó trên bề mặt loss: ==mỗi chấm là một batch (một lần `optimizer.step()`), mỗi màu là một epoch==. Model xuất phát từ weights ngẫu nhiên trên sườn đồi và lần theo gradient xuống đáy thung lũng, điểm cuối chính là bộ weights được lưu thành `mnist_cnn.pt`:
+
+![Bề mặt loss trong quá trình train: vòng tròn là weights khởi tạo ngẫu nhiên trên sườn đồi, quỹ đạo chấm nhỏ đi xuống đáy thung lũng với mỗi chấm là một batch và mỗi màu là một epoch, ngôi sao ở đáy là bộ weights cuối được lưu thành mnist_cnn.pt](./img/train_loop.png)
+
+> [!NOTE]
+> Bề mặt trên chỉ là minh họa 2 chiều. Bề mặt loss thật có ~225.000 chiều (mỗi tham số một chiều), không vẽ được - nhưng bản chất vẫn vậy: gradient chỉ hướng, optimizer bước theo, loss giảm dần.
+
 > [!WARNING]
 > Trong PyTorch phải gọi `optimizer.zero_grad()` trước mỗi lần `loss.backward()`, nếu không gradient của batch cũ bị cộng dồn vào batch mới và training đi sai hướng.
 
 Muốn hiểu sâu từng bước, xem [Training model: hiểu trọn quá trình huấn luyện](./03-training-model).
+
+### CrossEntropyLoss: đo "sai bao nhiêu"
+
+Tầng Linear cuối cho ra 10 **logit**: điểm số thô, có thể âm, có thể lớn hơn 1, chưa phải xác suất. `nn.CrossEntropyLoss` gói hai phép toán trong một:
+
+1. **Softmax:** ép 10 logit thành 10 số dương cộng lại bằng 1, đọc như "mức tự tin vào từng chữ số".
+2. **Negative log-likelihood (NLL):** lấy xác suất tại nhãn đúng $p_y$ và trả về $-\log p_y$. Chỉ ==một con số này== quyết định loss.
+
+$$\mathcal{L} = \underbrace{-\log}_{\text{NLL}} \; \underbrace{\frac{e^{z_y}}{\sum_j e^{z_j}}}_{\text{softmax}}$$
+
+Đây chính là công thức $\mathcal{L} = -z_y + \log\sum_j e^{z_j}$ ở phần trên, viết tách ra để thấy hai thành phần. Ví dụ nhãn đúng là 7 và model xuất logit sao cho $p_7 = 0.6$: loss = $-\ln 0.6 \approx 0.51$. Nếu model tự tin hơn, $p_7 = 0.95$: loss chỉ còn $\approx 0.05$. Loss của cả batch là trung bình cộng trên các ảnh: $L = \frac{1}{N}\sum_i \mathcal{L}_i$.
+
+#### Vì sao lấy -log thay vì trừ trực tiếp
+
+Đặc tính của $-\log p$: $p$ càng gần 0, phạt càng nặng và nặng theo cấp số nhân:
+
+| $p_y$ (xác suất gán cho đáp án đúng) | Loss $-\ln p_y$ | Đọc là |
+| --- | --- | --- |
+| 1.00 | 0.00 | Chắc đúng, không phạt |
+| 0.90 | 0.11 | Đúng và khá tự tin |
+| 0.50 | 0.69 | Đoán đúng nhưng ngập ngừng |
+| 0.10 | 2.30 | Đoán mò, đúng bằng loss lúc khởi tạo ($\ln 10$) |
+| 0.01 | 4.61 | Tự tin sai, phạt rất nặng |
+| 0.001 | 6.91 | Càng sai càng bị đẩy về phía cực trị |
+
+Hai hệ quả quan trọng:
+
+- **Phạt nặng kiểu "tự tin sai":** model khẳng định 99% là số 3 trong khi đáp án là 8 thì bị phạt gần như vô hạn. Gradient lúc này rất lớn nên lỗi được sửa mạnh ngay. Đây là lý do chọn $-\log$ chứ không chọn khoảng cách tuyến tính $1 - p_y$: với $1 - p_y$, sai ở mức 0.9 và 0.99 chỉ chênh nhau 0.09, không đủ áp lực sửa.
+- **Chỉ nhãn đúng xuất hiện trong công thức:** 9 logit còn lại không có mặt trực tiếp, nhưng vì softmax bắt tổng bằng 1, đẩy $p_y$ lên đồng nghĩa kéo 9 xác suất kia xuống. Model học ra "đúng" bằng cách học cả "sai".
+
+#### Vì sao tên là "cross entropy"
+
+Entropy là khái niệm trong lý thuyết thông tin đo "độ bất ngờ trung bình" của một phân phối xác suất. Nhãn đúng có thể viết thành phân phối **one-hot**: 100% vào lớp đúng, 0% các lớp còn lại. Cross entropy đo khoảng cách giữa phân phối model dự đoán $p$ và phân phối one-hot $q$:
+
+$$H(q, p) = -\sum_j q_j \log p_j$$
+
+Vì $q$ là one-hot nên cả tổng rút gọn còn đúng $-\log p_y$, chính là công thức trên. Nói cách khác: loss này đo model "bất ngờ" bao nhiêu trước nhãn thật, theo thước đo thông tin.
+
+#### Vì sao nhận logit thô, không nhận xác suất
+
+`nn.CrossEntropyLoss` yêu cầu input là **logit thô** (output trực tiếp của `Linear`, chưa qua softmax). Bên trong nó tính log-softmax bằng thủ thuật log-sum-exp để tránh tràn số: $e^z$ với $z$ lớn có thể tràn float32, nhưng trừ đi $\max z$ trước khi lũy thừa thì kết quả không đổi mà an toàn. Hệ quả thực hành:
+
+- Model ==không được== có `nn.Softmax` ở cuối. Thêm vào là softmax hai lần, training vẫn chạy nhưng học kém hiệu quả và rất khó phát hiện.
+- `criterion(outputs, labels)` nhận `outputs` shape `(N, 10)` kiểu float và `labels` shape `(N,)` kiểu `long` chứa **chỉ số lớp** (0-9), không phải vector one-hot. DataLoader của MNIST trả sẵn đúng kiểu này.
+- Lúc suy luận muốn lấy xác suất để hiển thị thì tự gọi `torch.softmax(outputs, dim=1)`.
+
+### Optimizer: từ SGD đến Adam
+
+`loss.backward()` cho biết mỗi tham số nên tăng hay giảm và mạnh bao nhiêu (gradient). ==Optimizer quyết định cú chỉnh cụ thể==: bước bao xa, theo hướng nào, có nhớ các bước trước không.
+
+#### SGD: một cỡ bước cho mọi tham số
+
+$$\theta \leftarrow \theta - \eta \, g_t$$
+
+$g_t$ là gradient tại batch hiện tại, $\eta$ là learning rate. Đây là gradient descent thuần túy; chữ "S" (stochastic) vì gradient tính trên một batch ngẫu nhiên chứ không phải toàn bộ dataset. Ba điểm yếu:
+
+- **Một lr cho ~225k tham số:** mọi tham số đi cùng cỡ bước, dù gradient của chúng chênh nhau hàng trăm lần về độ lớn.
+- **Zig-zag ở thung lũng dài:** ở nơi bề mặt loss dốc ngang nhưng thoải dọc, gradient liên tục đổi chiều ngang nên SGD nhảy qua lại, tiến về đáy rất chậm.
+- **Nhạy với lr:** đổi lr một chút là kết quả train khác hẳn, nên phải tune kỹ.
+
+#### Momentum: thêm "quán tính"
+
+$$v_t = \beta\, v_{t-1} + g_t, \qquad \theta \leftarrow \theta - \eta\, v_t$$
+
+Thay vì bước theo gradient của riêng batch hiện tại, bước theo **trung bình trượt** của các gradient gần đây ($\beta$ thường là 0.9). Hình dung quả bóng lăn xuống dốc: dao động ngang triệt tiêu lẫn nhau, hướng xuống dốc cộng dồn thành tốc độ, và quán tính giúp lướt qua cả những đoạn bằng phẳng nơi gradient gần bằng 0.
+
+```mermaid
+flowchart LR
+    A["SGD<br />zig-zag qua lại<br />tiến chậm"] --- B["+ Momentum<br />lướt thẳng<br />theo quán tính"] --- C["Adam<br />mỗi tham số<br />một tốc độ riêng"]
+```
+
+#### Adam: mỗi tham số một "tốc độ" riêng
+
+Adam (Adaptive Moment Estimation, 2014) gộp momentum với một ý tưởng nữa: **chuẩn hóa bước đi theo độ lớn gradient của riêng tham số đó**. Nó duy trì hai trung bình trượt cho mỗi tham số:
+
+$$\hat{m}_t \approx \text{trung bình gradient} \quad (\text{hướng đang đi, như momentum})$$
+
+$$\hat{v}_t \approx \text{trung bình gradient bình phương} \quad (\text{độ lớn và độ nhiễu của gradient})$$
+
+$$\theta \leftarrow \theta - \eta \, \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
+Trực giác:
+
+- **Tử số $\hat{m}$** là momentum: đi theo hướng trung bình của nhiều batch, không theo một batch đơn lẻ.
+- **Mẫu số $\sqrt{\hat{v}}$** tự co giãn bước: tham số có gradient lớn và nhiễu ($\hat{v}$ lớn) thì bước tự nhỏ lại; tham số có gradient nhỏ nhưng đều đặn ($\hat{v}$ nhỏ) thì bước tương đối lớn lên. ==Mỗi tham số tự có "learning rate" riêng==, dù bạn chỉ set một `lr`.
+- $\epsilon$ (mặc định `1e-8`) chỉ để tránh chia cho 0.
+
+| | SGD | SGD + momentum | Adam |
+| --- | --- | --- | --- |
+| Bước đi theo | Gradient batch hiện tại | Trung bình gradient (quán tính) | Trung bình gradient, chia độ lớn riêng |
+| lr cho từng tham số | Chung một lr | Chung một lr | Tự co giãn theo từng tham số |
+| Nhạy với lr | Cao | Trung bình | Thấp, `lr=1e-3` thường chạy ổn ngay |
+| Hội tụ | Chậm, cần tune | Nhanh hơn SGD | Thường nhanh nhất trong số ba |
+
+> [!TIP]
+> `lr=1e-3` là giá trị khởi đầu an toàn của Adam, đến mức nhiều người gọi nó là "default lr". Muốn ổn định hơn nữa thì dùng `AdamW` (Adam + tách riêng weight decay), cú pháp y hệt: `torch.optim.AdamW(model.parameters(), lr=1e-3)`.
+
+> [!NOTE]
+> Adam nhanh và dễ dùng nhưng không phải lúc nào cũng cho model tổng quát tốt nhất. Với các mạng ảnh lớn, SGD + momentum tune kỹ đôi khi đạt test accuracy cao hơn Adam. Với MNIST và mạng nhỏ thì chênh lệch không đáng kể, cứ Adam mà train.
+
+> [!NOTE]
+> **Ý chính:** `CrossEntropyLoss` = softmax + $-\log$ xác suất nhãn đúng, phạt "tự tin sai" theo cấp số nhân. Optimizer quyết định cách dùng gradient: SGD đi một cỡ bước cho tất cả, Adam tự co giãn bước cho từng tham số nên ít phải tune.
 
 ### Overfitting
 
@@ -621,7 +849,7 @@ Tự kiểm tra: nếu giải thích được ngắn gọn bằng lời của m�
 | Pool | Vì sao lấy max? Pool có tham số không? |
 | ReLU | Bỏ ReLU thì mạng 10 tầng khác gì mạng 1 tầng? |
 | Linear | Vì sao tầng cuối có đúng 10 neuron và không có ReLU? |
-| Training | Loss, gradient, optimizer, learning rate, epoch khác nhau thế nào? |
+| Training | Loss, gradient, optimizer, learning rate, epoch khác nhau thế nào? CrossEntropyLoss phạt nặng nhất kiểu sai nào? Adam khác SGD ở điểm gì? |
 | Đánh giá | Overfitting nhận ra bằng dấu hiệu nào? Confusion matrix đọc ra sao? |
 | Thực tế | Domain shift là gì? Vì sao ảnh tự chụp phải đảo màu và căn giữa? |
 
@@ -720,6 +948,8 @@ MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, 
 | Tầng Linear | $\mathbf{y} = W\mathbf{x} + \mathbf{b}$ |
 | Loss phân loại | $\mathcal{L} = -z_y + \log \sum_j e^{z_j}$ (`CrossEntropyLoss` đã gồm softmax, đừng thêm lần nữa) |
 | Cập nhật tham số | $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$ |
+| Optimizer mặc định | `torch.optim.Adam(model.parameters(), lr=1e-3)` |
+| Input của CrossEntropyLoss | logit thô `(N, 10)` + nhãn chỉ số `(N,)` kiểu `long`, không phải one-hot |
 | Mỗi batch | `zero_grad` → forward → loss → `backward` → `step` |
 | Lúc đánh giá | `model.eval()` và `torch.no_grad()` |
 | Transform lúc suy luận | Giống hệt lúc train |
