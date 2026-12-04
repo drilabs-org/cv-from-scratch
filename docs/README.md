@@ -151,7 +151,7 @@ Hoàn thành 3 project đầu, bạn đã có đủ nền để tự triển kha
 
 ## Cách dùng tài liệu
 
-1. Làm theo thứ tự Project 1 → 2 → 3. Mỗi project có 2 file: `01-ly-thuyet` (giới thiệu + khái niệm) và `02-thuc-hanh` (code, bài tập).
+1. Làm theo thứ tự Project 1 → 2 → 3. Mỗi project có file `01-ly-thuyet` (giới thiệu + khái niệm) và file thực hành kèm code, bài tập (`02-thuc-hanh`, riêng Project 2 là `guide`).
 2. Clone [repo](https://github.com/drilabs-org/cv-from-scratch) về máy, làm việc trực tiếp trong `cv-playground/`: logic xử lý viết trong `backend/app/cvlib/`, đăng ký task trong `backend/app/tasks/`, xem kết quả trên trình duyệt. Thư mục `practices/` có bản giải tham khảo nếu bạn bị kẹt. Gõ lại code thay vì copy-paste.
 3. Muốn xem nhanh sản phẩm đầu ra trước khi code, chạy bản CV Playground build sẵn bằng Docker như phần [Tài nguyên đi kèm](#tai-nguyen-di-kem).
 4. Làm bài tập cuối mỗi phần trước khi sang phần mới.

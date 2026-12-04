@@ -31,7 +31,7 @@ Sau project này bạn có thể:
 - Toán: chỉ cần hiểu trực giác, không yêu cầu tính đạo hàm.
 
 > [!TIP]
-> Cách học hiệu quả: đọc lướt các hộp **Ý chính** để nắm bức tranh lớn, làm [thực hành](./02-thuc-hanh) đến đâu quay lại đọc kỹ khái niệm đó.
+> Cách học hiệu quả: đọc lướt các hộp **Ý chính** để nắm bức tranh lớn, làm [thực hành](./guide) đến đâu quay lại đọc kỹ khái niệm đó.
 
 ## Pipeline tổng thể
 
@@ -854,7 +854,7 @@ Tự kiểm tra: nếu giải thích được ngắn gọn bằng lời của m�
 | Thực tế | Domain shift là gì? Vì sao ảnh tự chụp phải đảo màu và căn giữa? |
 
 > [!TIP]
-> Quay lại [Thực hành](./02-thuc-hanh) và thử trả lời từng dòng trong bảng này sau khi chạy xong code. Dòng nào còn mơ hồ thì đọc lại đúng mục đó ở trên.
+> Quay lại [Thực hành](./guide) và thử trả lời từng dòng trong bảng này sau khi chạy xong code. Dòng nào còn mơ hồ thì đọc lại đúng mục đó ở trên.
 
 ## Góc chuyên gia
 
@@ -959,6 +959,6 @@ MNIST là bài toán nhập môn: các mạng hiện đại đạt trên 99,7%, 
 
 ## Tiếp theo
 
-- [Thực hành](./02-thuc-hanh)
+- [Thực hành](./guide)
 - [Training model: hiểu trọn quá trình huấn luyện](./03-training-model)
 - [Ôn tập và tự kiểm tra](./04-on-tap)

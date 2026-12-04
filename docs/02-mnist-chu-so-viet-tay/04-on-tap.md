@@ -5,7 +5,7 @@ description: "Trang ôn tập Project 2: kiến thức bắt buộc phải nắm
 
 # Ôn tập: Nhận diện chữ số viết tay với MNIST
 
-Trang này gom lại toàn bộ điều cần nhớ sau Project 2: từ [lý thuyết](./01-ly-thuyet), [thực hành](./02-thuc-hanh) đến [quá trình training](./03-training-model). Mục tiêu là trước khi sang Project 3, bạn tự kiểm chứng được mình thật sự nắm chương này chứ không chỉ "đã đọc qua".
+Trang này gom lại toàn bộ điều cần nhớ sau Project 2: từ [lý thuyết](./01-ly-thuyet), [thực hành](./guide) đến [quá trình training](./03-training-model). Mục tiêu là trước khi sang Project 3, bạn tự kiểm chứng được mình thật sự nắm chương này chứ không chỉ "đã đọc qua".
 
 Cách dùng theo thứ tự:
 
@@ -312,12 +312,12 @@ Vì file `.pt` chỉ lưu `state_dict`: dictionary tên tầng → tensor weight
 | --- | --- | --- |
 | Checklist đủ tick + quiz 9-10/10 | Nắm vững | Sang [Project 3](../03-bien-bao-giao-thong/01-ly-thuyet) |
 | Quiz 8/10 hoặc 1-2 mục checklist mơ hồ | Gần đủ | Đọc lại đúng mục trong [Lý thuyết](./01-ly-thuyet) rồi làm lại quiz |
-| Quiz dưới 8/10 | Chưa đủ | Làm lại [Thực hành](./02-thuc-hanh) và [chạy train.py](./03-training-model), chú ý bảng triệu chứng - chẩn đoán ở trên |
+| Quiz dưới 8/10 | Chưa đủ | Làm lại [Thực hành](./guide) và [chạy train.py](./03-training-model), chú ý bảng triệu chứng - chẩn đoán ở trên |
 
 > [!TIP]
 > Cách ôn hiệu quả nhất của chương này không phải đọc lại mà là **kể lại**: ==vẽ lại sơ đồ 8 block của CNN trên giấy và kể shape qua từng block==. Làm được việc này tức là bạn nắm xương sống của cả chương.
 
 ## Tiếp theo
 
-- Ôn lại: [Lý thuyết](./01-ly-thuyet) - [Thực hành](./02-thuc-hanh) - [Training model](./03-training-model)
+- Ôn lại: [Lý thuyết](./01-ly-thuyet) - [Thực hành](./guide) - [Training model](./03-training-model)
 - [Project 3: Nhận diện biển báo giao thông](../03-bien-bao-giao-thong/01-ly-thuyet)

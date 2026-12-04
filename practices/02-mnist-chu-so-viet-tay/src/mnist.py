@@ -13,8 +13,8 @@ MNIST_STD = 0.3081
 
 
 class DigitCNN(nn.Module):
-    """Architecture from docs/02-thuc-hanh.md section 3; must match the keys
-    saved in models/mnist_cnn.pt."""
+    """Architecture from docs/02-mnist-chu-so-viet-tay/guide.md file 03;
+    must match the keys saved in models/mnist_cnn.pt."""
 
     def __init__(self):
         super().__init__()

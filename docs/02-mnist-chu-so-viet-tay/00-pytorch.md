@@ -267,4 +267,4 @@ Chu trình cập nhật weights: {{c1::zero_grad}} xóa gradient cũ (vì PyTorc
 Đã nắm được cú pháp rồi thì sang phần "vì sao":
 
 - [Lý thuyết](./01-ly-thuyet): pipeline deep learning và vì sao CNN hoạt động.
-- [Thực hành](./02-thuc-hanh): chạy từng file, tự sửa code để xem điều gì xảy ra.
+- [Thực hành](./guide): chạy từng file, tự sửa code để xem điều gì xảy ra.

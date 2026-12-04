@@ -1,6 +1,6 @@
 """Train DigitCNN on MNIST; saves ../models/mnist_cnn.pt.
 
-Standalone script following docs/02-thuc-hanh.md sections 2-5:
+Standalone script following docs/02-mnist-chu-so-viet-tay/guide.md files 02-05:
 
     cd practices/02-mnist-chu-so-viet-tay/src
     python train.py                 # 3 epochs, CPU (MNIST is small enough)

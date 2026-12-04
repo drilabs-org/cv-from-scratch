@@ -5,7 +5,7 @@ description: "Giải thích chậm rãi quá trình train model cho người m�
 
 # Training model: hiểu trọn quá trình huấn luyện
 
-Đây là lần đầu bạn train một model thật, nên tài liệu này đi chậm: giải thích training là cái gì, bỏ gì vào, lấy gì ra, đọc kết quả thế nào, rồi mới chạy `backend/app/cvlib/train.py` của CV Playground từng bước một. Khái niệm nền xem [Lý thuyết](./01-ly-thuyet), code mẫu xem [Thực hành](./02-thuc-hanh).
+Đây là lần đầu bạn train một model thật, nên tài liệu này đi chậm: giải thích training là cái gì, bỏ gì vào, lấy gì ra, đọc kết quả thế nào, rồi mới chạy `backend/app/cvlib/train.py` của CV Playground từng bước một. Khái niệm nền xem [Lý thuyết](./01-ly-thuyet), code mẫu xem [Thực hành](./guide).
 
 # Phần 1: Hiểu quá trình train
 
@@ -75,6 +75,8 @@ for images, labels in train_loader:    # 1 batch = 64 anh + 64 nhan dung
     loss.backward()                    # tinh gradient: moi weight anh huong the nao toi loss
     optimizer.step()                   # cap nhat weights theo huong giam loss
 ```
+
+![Vòng lặp huấn luyện PyTorch cho một batch: sáu bước đánh số từ chuyển dữ liệu sang thiết bị, forward ra 10 logit, tính loss bằng CrossEntropyLoss, xóa gradient cũ, backward tính đạo hàm, step cập nhật weights, rồi mũi tên quay lại lặp cho batch tiếp theo khoảng 938 lần mỗi epoch](./img/pytorch_training_loop.png)
 
 Đếm cho vui: 60.000 ảnh / batch 64 ≈ **938 iterations mỗi epoch**, nhân 3 epoch ≈ **2.800 lần cập nhật weights**. ==Từ random lên ~99% chỉ sau chưa đầy 3 nghìn bước chỉnh==. Đây là lý do gradient descent đáng kinh ngạc.
 
@@ -175,6 +177,8 @@ $$\hat{m}_t = \frac{m_t}{1-\beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1-\beta_2^t
 
 Mặc định $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$. Ý tưởng: tham số nào gradient nhỏ và ổn định được bước dài, tham số nào gradient nhảy loạn bị chia cho $\sqrt{\hat v_t}$ lớn nên bước ngắn lại. Mỗi tham số có "learning rate riêng", nên Adam ít nhạy với `lr` hơn SGD.
 
+Muốn đào sâu ba dòng `zero_grad` - `backward` - `step` (gradient là gì, vì sao đi ngược dấu, momentum và Adam hoạt động ra sao), xem [Optimizer deep dive](./06-optimizer-deep-dive).
+
 ### Ba dòng kế toán: `running_loss`, `correct`, `total`
 
 ```python
@@ -198,7 +202,7 @@ $$\texttt{epoch\_loss} = \frac{\texttt{running\_loss}}{\texttt{total}} = \frac{1
 
 ## Dữ liệu lấy từ đâu
 
-Với MNIST thì nhàn: `datasets.MNIST(root, download=True)` tự tải về, bung 4 file `.gz` (ảnh + nhãn của train và test, bảng tên file xem [Thực hành](./02-thuc-hanh)) vào `data/MNIST/raw`, tổng ~11 MB nén. Lần đầu chạy cần mạng, từ lần sau đọc file local, offline thoải mái.
+Với MNIST thì nhàn: `datasets.MNIST(root, download=True)` tự tải về, bung 4 file `.gz` (ảnh + nhãn của train và test, bảng tên file xem [Thực hành](./guide)) vào `data/MNIST/raw`, tổng ~11 MB nén. Lần đầu chạy cần mạng, từ lần sau đọc file local, offline thoải mái.
 
 Khi làm project khác, data đến từ các nguồn:
 
@@ -219,6 +223,8 @@ Epoch 2/3 | loss 0.0730 | train acc 0.9774
 Epoch 3/3 | loss 0.0492 | train acc 0.9849
 Test acc: 0.9896 (9896/10000)
 ```
+
+![Hai đồ thị theo dõi quá trình train: bên trái loss theo iteration bắt đầu quanh mức random ln 10 xấp xỉ 2.30 rồi giảm dần về gần 0 sau khoảng 2800 bước, bên phải train accuracy tăng từ 96.4% lên 98.5% rồi 99.1% qua ba epoch](./img/train_metrics_curve.png)
 
 Đọc như thế nào:
 
@@ -244,7 +250,7 @@ Toàn bộ phần trên đã được đóng gói sẵn trong `backend/app/cvlib
 
 ## Bước 0: Môi trường
 
-Venv của CV Playground đã có sẵn `torch`, `torchvision`, `opencv-python-headless`. Nếu đã theo [Thực hành](./02-thuc-hanh) thì bỏ qua:
+Venv của CV Playground đã có sẵn `torch`, `torchvision`, `opencv-python-headless`. Nếu đã theo [Thực hành](./guide) thì bỏ qua:
 
 ```bash
 cd cv-playground
